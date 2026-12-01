@@ -11,7 +11,8 @@ import {
 
 const adjust = z.number().int().min(-1).max(1);
 /** null で空にできる欄(更新で空に戻せる) */
-const clearableText = (max: number) => z.string().max(max).nullable().optional();
+const clearableText = (max: number) =>
+  z.string().max(max).nullable().optional();
 
 export const createLessonSchema = z.object({
   sourceText: z.string().min(1).max(8000),

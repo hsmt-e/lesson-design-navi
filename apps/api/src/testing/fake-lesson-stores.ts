@@ -9,7 +9,9 @@ import {
 } from "../lessons/stores.js";
 
 function definedOnly<T extends object>(obj: T): Partial<T> {
-  return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>;
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, v]) => v !== undefined),
+  ) as Partial<T>;
 }
 
 export function createFakeLessonStore(seed: LessonRecord[] = []) {
@@ -29,7 +31,12 @@ export function createFakeLessonStore(seed: LessonRecord[] = []) {
     },
     async create(data: NewLesson) {
       seq += 1;
-      const rec: LessonRecord = { ...data, id: `new-${seq}`, createdAt: new Date(), updatedAt: new Date() };
+      const rec: LessonRecord = {
+        ...data,
+        id: `new-${seq}`,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
       rows.set(rec.id, rec);
       return { ...rec };
     },
@@ -58,7 +65,10 @@ export function createFakeProfileStore() {
       return r ? { ...r } : null;
     },
     async upsert(userId, patch) {
-      const next = { ...(rows.get(userId) ?? PROFILE_DEFAULTS), ...definedOnly(patch) };
+      const next = {
+        ...(rows.get(userId) ?? PROFILE_DEFAULTS),
+        ...definedOnly(patch),
+      };
       rows.set(userId, next);
       return { ...next };
     },

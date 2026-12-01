@@ -40,7 +40,10 @@ export type NewLesson = Omit<LessonRecord, "id" | "createdAt" | "updatedAt">;
 
 /** 変更できる項目だけ。userId・status・expiresAt は、型のうえでも入らない。 */
 export type LessonPatch = Partial<
-  Omit<LessonRecord, "id" | "userId" | "status" | "expiresAt" | "createdAt" | "updatedAt">
+  Omit<
+    LessonRecord,
+    "id" | "userId" | "status" | "expiresAt" | "createdAt" | "updatedAt"
+  >
 >;
 
 /** 持ち主を指定しない取得は、作らない(必ず userId を取る)。 */
@@ -48,7 +51,11 @@ export interface LessonStore {
   list(userId: string, now: Date): Promise<LessonRecord[]>;
   findOwned(userId: string, id: string): Promise<LessonRecord | null>;
   create(data: NewLesson): Promise<LessonRecord>;
-  updateOwned(userId: string, id: string, patch: LessonPatch): Promise<LessonRecord | null>;
+  updateOwned(
+    userId: string,
+    id: string,
+    patch: LessonPatch,
+  ): Promise<LessonRecord | null>;
   deleteOwned(userId: string, id: string): Promise<boolean>;
 }
 
@@ -57,4 +64,7 @@ export interface ProfileStore {
   upsert(userId: string, patch: Partial<ProfileValues>): Promise<ProfileValues>;
 }
 
-export type LessonModuleDeps = { lessonStore: LessonStore; profileStore: ProfileStore };
+export type LessonModuleDeps = {
+  lessonStore: LessonStore;
+  profileStore: ProfileStore;
+};

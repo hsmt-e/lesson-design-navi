@@ -62,7 +62,10 @@ function toProfileResponse(p: ProfileValues) {
   };
 }
 
-export function registerLessonRoutes(scope: FastifyInstance, deps: LessonRouteDeps): void {
+export function registerLessonRoutes(
+  scope: FastifyInstance,
+  deps: LessonRouteDeps,
+): void {
   const { lessonStore, profileStore, now } = deps;
 
   scope.get("/lessons", async (request) => {
@@ -102,7 +105,12 @@ export function registerLessonRoutes(scope: FastifyInstance, deps: LessonRouteDe
 
   scope.get("/lessons/:id", async (request, reply) => {
     const { id } = request.params as { id: string };
-    const lesson = await getOwnedLesson(lessonStore, currentUserId(request), id, now());
+    const lesson = await getOwnedLesson(
+      lessonStore,
+      currentUserId(request),
+      id,
+      now(),
+    );
     if (!lesson) return reply.code(404).send(NOT_FOUND);
     return { lesson: toLessonResponse(lesson) };
   });
@@ -138,7 +146,10 @@ export function registerLessonRoutes(scope: FastifyInstance, deps: LessonRouteDe
   scope.put("/profile", async (request, reply) => {
     const parsed = profileUpdateSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(INVALID_INPUT);
-    const saved = await profileStore.upsert(currentUserId(request), parsed.data);
+    const saved = await profileStore.upsert(
+      currentUserId(request),
+      parsed.data,
+    );
     return { profile: toProfileResponse(saved) };
   });
 }

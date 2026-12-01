@@ -12,10 +12,21 @@ export type PresentationValue = (typeof PRESENTATION_VALUES)[number];
 export const PERSPECTIVE_VALUES = ["SUBJECTIVE", "DIALOGIC", "DEEP"] as const;
 export type PerspectiveValue = (typeof PERSPECTIVE_VALUES)[number];
 
-export const DEVICE_VALUES = ["ONE_PER_STUDENT_SCHOOL", "ONE_PER_STUDENT_PERSONAL", "PHONE_ONLY", "ONE_PER_GROUP", "NO_DEVICE", "OTHER"] as const;
+export const DEVICE_VALUES = [
+  "ONE_PER_STUDENT_SCHOOL",
+  "ONE_PER_STUDENT_PERSONAL",
+  "PHONE_ONLY",
+  "ONE_PER_GROUP",
+  "NO_DEVICE",
+  "OTHER",
+] as const;
 export type DeviceValue = (typeof DEVICE_VALUES)[number];
 
-export const LESSON_STATUS_VALUES = ["DRAFT", "CONFIRMED", "GENERATING"] as const;
+export const LESSON_STATUS_VALUES = [
+  "DRAFT",
+  "CONFIRMED",
+  "GENERATING",
+] as const;
 export type LessonStatusValue = (typeof LESSON_STATUS_VALUES)[number];
 
 export const PAPER_SIZE_VALUES = ["A4", "B4", "A3"] as const;
