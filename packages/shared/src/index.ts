@@ -13,3 +13,9 @@ export * from "./password.js";
 
 export * from "./auth.js";
 export * from "./terms.js";
+
+export * from "./enums.generated.js";
+
+export * from "./profile-defaults.js";
+
+export * from "./lessons.js";

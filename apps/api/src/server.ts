@@ -5,6 +5,7 @@ import { createPrismaStores } from "./auth/prisma-stores.js";
 import { loadTrustProxy } from "./auth/proxy.js";
 import { loadSecurityConfig } from "./auth/security.js";
 import { createPrismaClient } from "./db.js";
+import { createPrismaLessonStores } from "./lessons/prisma-stores.js";
 
 // 設定が足りないときは、ここで例外になって起動が止まる(意図した動き)
 const databaseUrl = process.env.DATABASE_URL;
@@ -14,7 +15,11 @@ const prisma = createPrismaClient(databaseUrl);
 const passwords = await createPasswordService();
 const app = await buildApp(
   loadSecurityConfig(process.env),
-  { ...createPrismaStores(prisma), passwords },
+  {
+    ...createPrismaStores(prisma),
+    lessons: createPrismaLessonStores(prisma),
+    passwords,
+  },
   { trustProxy: loadTrustProxy(process.env) },
 );
 app.addHook("onClose", async () => {

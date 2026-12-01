@@ -1,0 +1,61 @@
+import { z } from "zod";
+import {
+  DEVICE_VALUES,
+  LESSON_STYLE_VALUES,
+  ORIENTATION_VALUES,
+  PAPER_SIZE_VALUES,
+  PERSPECTIVE_VALUES,
+  PRESENTATION_VALUES,
+  SCHOOL_LEVEL_VALUES,
+} from "./enums.generated.js";
+
+const adjust = z.number().int().min(-1).max(1);
+/** null で空にできる欄(更新で空に戻せる) */
+const clearableText = (max: number) =>
+  z.string().max(max).nullable().optional();
+
+export const createLessonSchema = z.object({
+  sourceText: z.string().min(1).max(8000),
+  unitName: clearableText(100),
+  schoolLevel: z.enum(SCHOOL_LEVEL_VALUES),
+  adjustSubjective: adjust.optional(),
+  adjustDialogic: adjust.optional(),
+  adjustDeep: adjust.optional(),
+  // 0〜2個。空は「おまかせ」(未決。decisions.md)
+  focusPerspectives: z.array(z.enum(PERSPECTIVE_VALUES)).max(2).optional(),
+  durationMin: z.number().int().min(1).max(180).optional(),
+  practiceSettings: z
+    .record(z.string(), z.unknown())
+    .refine((v) => JSON.stringify(v).length <= 2000)
+    .optional(),
+  lessonStyle: z.enum(LESSON_STYLE_VALUES).optional(),
+  presentation: z.enum(PRESENTATION_VALUES).optional(),
+  studentContext: clearableText(1000),
+  device: z.enum(DEVICE_VALUES).nullable().optional(),
+  deviceNote: clearableText(100),
+  advancedTask: clearableText(500),
+  minimumLine: clearableText(500),
+});
+
+/** 知らない項目(userId・status・expiresAt など)は、捨てられる。 */
+export const updateLessonSchema = createLessonSchema.partial();
+
+const height = z.number().int().min(1).max(300);
+export const profileUpdateSchema = z.object({
+  lessonStyle: z.enum(LESSON_STYLE_VALUES).optional(),
+  presentation: z.enum(PRESENTATION_VALUES).optional(),
+  paperSize: z.enum(PAPER_SIZE_VALUES).optional(),
+  orientation: z.enum(ORIENTATION_VALUES).optional(),
+  nameField: z.boolean().optional(),
+  answerHeightSmall: height.optional(),
+  answerHeightMedium: height.optional(),
+  answerHeightLarge: height.optional(),
+});
+
+/** 活動の入力(2-13 のAPIで使う)。1授業あたりの活動数の上限は 30。 */
+export const MAX_ACTIVITIES_PER_LESSON = 30;
+export const activityInputSchema = z.object({
+  content: z.string().min(1).max(500),
+  plannedMin: z.number().int().min(1).max(120),
+  boardPoint: z.string().max(500).optional(),
+});
