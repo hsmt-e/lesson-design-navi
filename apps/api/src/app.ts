@@ -1,5 +1,8 @@
 import Fastify, { type RouteOptions } from "fastify";
-import { createRequireAuth } from "./auth/require-auth.js";
+import {
+  createRequireAuth,
+  registerProtectedRoutes,
+} from "./auth/require-auth.js";
 import {
   DEFAULT_AUTH_LIMITS,
   registerAuthRoutes,
@@ -7,6 +10,9 @@ import {
   type AuthLimits,
 } from "./auth/routes.js";
 import { applySecurity, type SecurityConfig } from "./auth/security.js";
+import { registerLessonRoutes } from "./lessons/routes.js";
+import type { LessonModuleDeps } from "./lessons/stores.js";
+import { describeErrorForLog } from "./lessons/safe-error-log.js";
 
 // ログに出さない値(Cookie の値は、セッションのトークンそのもの)。標準のログはヘッダーを出さないが、設定変更に備える
 export const LOG_REDACT_PATHS = [
@@ -71,7 +77,7 @@ function loggerOptions(options: AppOptions) {
 
 export async function buildApp(
   config: SecurityConfig,
-  deps: AuthDeps,
+  deps: AuthDeps & { lessons?: LessonModuleDeps },
   options: AppOptions = {},
 ) {
   const app = Fastify({
@@ -86,7 +92,7 @@ export async function buildApp(
     const statusCode = errorStatusCode(error);
     // 5xx は、内部の事情(DB のエラー文など)を返さず、汎用の本文にする。詳細はログに残す
     if (statusCode >= 500) {
-      request.log.error(error);
+      request.log.error(describeErrorForLog(error), "request failed");
       return reply
         .code(statusCode)
         .send({ error: statusCode === 503 ? "server_busy" : "internal_error" });
@@ -107,6 +113,12 @@ export async function buildApp(
   const requireAuth = createRequireAuth(deps, {
     isProduction: config.isProduction,
   });
+  if (deps.lessons) {
+    const lessons = deps.lessons;
+    await registerProtectedRoutes(app, requireAuth, async (scope) => {
+      registerLessonRoutes(scope, { ...lessons, now: () => new Date() });
+    });
+  }
 
   app.get("/health", async () => {
     return { ok: true };
