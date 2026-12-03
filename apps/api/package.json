@@ -23,6 +23,6 @@
   },
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "test": "vitest run"
+    "test": "vitest run --no-file-parallelism"
   }
 }
