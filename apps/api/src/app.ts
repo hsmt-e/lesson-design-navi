@@ -77,7 +77,7 @@ function loggerOptions(options: AppOptions) {
 
 export async function buildApp(
   config: SecurityConfig,
-  deps: AuthDeps & { lessons?: LessonModuleDeps },
+  deps: AuthDeps & { lessons: LessonModuleDeps },
   options: AppOptions = {},
 ) {
   const app = Fastify({
@@ -113,12 +113,10 @@ export async function buildApp(
   const requireAuth = createRequireAuth(deps, {
     isProduction: config.isProduction,
   });
-  if (deps.lessons) {
-    const lessons = deps.lessons;
-    await registerProtectedRoutes(app, requireAuth, async (scope) => {
-      registerLessonRoutes(scope, { ...lessons, now: () => new Date() });
-    });
-  }
+  const lessons = deps.lessons;
+  await registerProtectedRoutes(app, requireAuth, async (scope) => {
+    registerLessonRoutes(scope, { ...lessons, now: () => new Date() });
+  });
 
   app.get("/health", async () => {
     return { ok: true };
