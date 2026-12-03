@@ -1,3 +1,7 @@
+import {
+  createFakeLessonStore,
+  createFakeProfileStore,
+} from "./testing/fake-lesson-stores.js";
 import type { HTTPMethods } from "fastify";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp, type AppOptions } from "./app.js";
@@ -24,6 +28,10 @@ async function makeApp(options: AppOptions = {}) {
   const app = await buildApp(
     { appOrigin: ORIGIN, isProduction: false },
     {
+      lessons: {
+        lessonStore: createFakeLessonStore().store,
+        profileStore: createFakeProfileStore().store,
+      },
       userStore: createFakeUserStore().store,
       sessionStore: createFakeSessionStore().store,
       passwords,

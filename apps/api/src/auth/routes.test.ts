@@ -1,3 +1,7 @@
+import {
+  createFakeLessonStore,
+  createFakeProfileStore,
+} from "../testing/fake-lesson-stores.js";
 import type { OutgoingHttpHeaders } from "node:http";
 import { afterEach, describe, expect, it } from "vitest";
 import { buildApp, type AppOptions } from "../app.js";
@@ -48,6 +52,10 @@ async function makeApp(opts: MakeOptions = {}) {
   const app = await buildApp(
     { appOrigin: ORIGIN, isProduction },
     {
+      lessons: {
+        lessonStore: createFakeLessonStore().store,
+        profileStore: createFakeProfileStore().store,
+      },
       userStore: userStore ?? users.store,
       sessionStore: sessionStore ?? sessions.store,
       passwords: p ?? passwords,
