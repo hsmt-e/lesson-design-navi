@@ -1,3 +1,7 @@
+import {
+  createFakeLessonStore,
+  createFakeProfileStore,
+} from "./testing/fake-lesson-stores.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "./app.js";
 import { createPasswordService } from "./auth/password-service.js";
@@ -18,6 +22,10 @@ describe("buildApp(本物のアプリの組み込み)", () => {
     app = await buildApp(
       { appOrigin: "https://example.com", isProduction: true },
       {
+        lessons: {
+          lessonStore: createFakeLessonStore().store,
+          profileStore: createFakeProfileStore().store,
+        },
         userStore: createFakeUserStore().store,
         sessionStore: createFakeSessionStore().store,
         passwords,
