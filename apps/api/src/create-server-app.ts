@@ -6,6 +6,7 @@ import { createPrismaStores } from "./auth/prisma-stores.js";
 import { loadTrustProxy } from "./auth/proxy.js";
 import { loadSecurityConfig } from "./auth/security.js";
 import { createPrismaLessonStores } from "./lessons/prisma-stores.js";
+import { createPrismaAccountStore } from "./account/prisma-store.js";
 import type { createPrismaClient } from "./db.js";
 
 export interface ServerAppOverrides {
@@ -25,6 +26,7 @@ export async function createServerApp(
   const baseDeps = {
     ...createPrismaStores(prisma),
     lessons: createPrismaLessonStores(prisma),
+    account: createPrismaAccountStore(prisma),
     passwords,
   };
   const deps = (
