@@ -13,6 +13,8 @@ import { applySecurity, type SecurityConfig } from "./auth/security.js";
 import { registerLessonRoutes } from "./lessons/routes.js";
 import type { LessonModuleDeps } from "./lessons/stores.js";
 import { describeErrorForLog } from "./lessons/safe-error-log.js";
+import { registerAccountRoutes } from "./account/routes.js";
+import type { AccountStore } from "./account/store.js";
 
 // ログに出さない値(Cookie の値は、セッションのトークンそのもの)。標準のログはヘッダーを出さないが、設定変更に備える
 export const LOG_REDACT_PATHS = [
@@ -77,7 +79,7 @@ function loggerOptions(options: AppOptions) {
 
 export async function buildApp(
   config: SecurityConfig,
-  deps: AuthDeps & { lessons: LessonModuleDeps },
+  deps: AuthDeps & { lessons: LessonModuleDeps; account?: AccountStore },
   options: AppOptions = {},
 ) {
   const app = Fastify({
@@ -114,8 +116,15 @@ export async function buildApp(
     isProduction: config.isProduction,
   });
   const lessons = deps.lessons;
+  const account = deps.account;
   await registerProtectedRoutes(app, requireAuth, async (scope) => {
     registerLessonRoutes(scope, { ...lessons, now: () => new Date() });
+    if (account) {
+      registerAccountRoutes(scope, {
+        account,
+        isProduction: config.isProduction,
+      });
+    }
   });
 
   app.get("/health", async () => {
