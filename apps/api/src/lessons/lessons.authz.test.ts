@@ -13,7 +13,7 @@ import {
 import { LESSON_LIST_LIMIT, type LessonRecord } from "./stores.js";
 
 const NOT_FOUND = { error: "not_found" };
-const ORIGINAL_TEXT = "二次関数の授業";
+const ORIGINAL_UNIT = "二次関数の授業";
 const future = new Date(TEST_NOW.getTime() + 10 * DAY_MS);
 const past = new Date(TEST_NOW.getTime() - 1000);
 const NON_DEFAULT_PAPER =
@@ -24,8 +24,7 @@ function lesson(over: Partial<LessonRecord> = {}): LessonRecord {
   return {
     id: "l-a1",
     userId: "user-a",
-    unitName: ORIGINAL_TEXT,
-
+    unitName: ORIGINAL_UNIT,
     schoolLevel: "MID",
     adjustSubjective: 0,
     adjustDialogic: 0,
@@ -118,8 +117,8 @@ describe("授業の認可 (2-8)", () => {
         expect(res.statusCode).toBe(404);
         expect(res.json()).toEqual(NOT_FOUND);
       }
-      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_TEXT);
-      expect(lessons.rows.get("l-b1")?.unitName).toBe(ORIGINAL_TEXT);
+      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_UNIT);
+      expect(lessons.rows.get("l-b1")?.unitName).toBe(ORIGINAL_UNIT);
     },
   );
 
@@ -187,7 +186,7 @@ describe("授業の認可 (2-8)", () => {
       });
       expect(res.statusCode).toBe(404);
       expect(res.json()).toEqual(NOT_FOUND);
-      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_TEXT);
+      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_UNIT);
     },
   );
 

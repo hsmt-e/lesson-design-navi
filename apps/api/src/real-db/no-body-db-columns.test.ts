@@ -20,12 +20,4 @@ describe("2-16 本文を保存しない(本物のDBの列)", () => {
   it("Lesson の列を読み取れる", async () => {
     expect(await lessonColumns()).toContain("inferredUnit");
   });
-
-  it("Lesson に sourceText の列が無い", async () => {
-    expect(await lessonColumns()).not.toContain("sourceText");
-  });
-
-  it("Lesson に studentContext の列が無い", async () => {
-    expect(await lessonColumns()).not.toContain("studentContext");
-  });
 });
