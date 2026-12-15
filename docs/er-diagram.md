@@ -32,10 +32,8 @@ erDiagram
   Lesson {
     string id PK
     string userId FK
-    string sourceText
     enum schoolLevel
     enum status "DRAFT / CONFIRMED / GENERATING"
-    string studentContext "生徒の実情(任意)"
     enum device "未選択は null"
     string deviceNote "端末がその他のとき(任意)"
     string advancedTask "発展課題(AI出力・先生が直せる)"

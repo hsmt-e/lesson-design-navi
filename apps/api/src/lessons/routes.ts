@@ -26,7 +26,6 @@ function currentUserId(request: FastifyRequest): string {
 function toLessonResponse(l: LessonRecord) {
   return {
     id: l.id,
-    sourceText: l.sourceText,
     unitName: l.unitName,
     schoolLevel: l.schoolLevel,
     adjustSubjective: l.adjustSubjective,
@@ -38,7 +37,6 @@ function toLessonResponse(l: LessonRecord) {
     status: l.status,
     lessonStyle: l.lessonStyle,
     presentation: l.presentation,
-    studentContext: l.studentContext,
     device: l.device,
     deviceNote: l.deviceNote,
     advancedTask: l.advancedTask,
@@ -81,7 +79,6 @@ export function registerLessonRoutes(
     const profile = (await profileStore.find(userId)) ?? PROFILE_DEFAULTS;
     const created = await lessonStore.create({
       userId,
-      sourceText: input.sourceText,
       unitName: input.unitName ?? null,
       schoolLevel: input.schoolLevel,
       adjustSubjective: input.adjustSubjective ?? 0,
@@ -93,7 +90,6 @@ export function registerLessonRoutes(
       status: "DRAFT",
       lessonStyle: input.lessonStyle ?? profile.lessonStyle,
       presentation: input.presentation ?? profile.presentation,
-      studentContext: input.studentContext ?? null,
       device: input.device ?? null,
       deviceNote: input.deviceNote ?? null,
       advancedTask: input.advancedTask ?? null,

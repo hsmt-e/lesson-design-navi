@@ -78,7 +78,6 @@ describe("シード(本物のDB)", () => {
     await prisma.lesson.create({
       data: {
         userId: user.id,
-        sourceText: "あとから増やした授業",
         schoolLevel: "MID",
         expiresAt: new Date(NOW.getTime() + DAY_MS),
       },
@@ -96,7 +95,6 @@ describe("シード(本物のDB)", () => {
     await prisma.lesson.create({
       data: {
         userId: other.id,
-        sourceText: "別の人の授業",
         schoolLevel: "MID",
         expiresAt: new Date(NOW.getTime() + DAY_MS),
       },

@@ -15,7 +15,6 @@ const clearableText = (max: number) =>
   z.string().max(max).nullable().optional();
 
 export const createLessonSchema = z.object({
-  sourceText: z.string().min(1).max(8000),
   unitName: clearableText(100),
   schoolLevel: z.enum(SCHOOL_LEVEL_VALUES),
   adjustSubjective: adjust.optional(),
@@ -30,7 +29,6 @@ export const createLessonSchema = z.object({
     .optional(),
   lessonStyle: z.enum(LESSON_STYLE_VALUES).optional(),
   presentation: z.enum(PRESENTATION_VALUES).optional(),
-  studentContext: clearableText(1000),
   device: z.enum(DEVICE_VALUES).nullable().optional(),
   deviceNote: clearableText(100),
   advancedTask: clearableText(500),

@@ -14,7 +14,6 @@ export const LESSON_LIST_LIMIT = 100;
 export type LessonRecord = {
   id: string;
   userId: string;
-  sourceText: string;
   unitName: string | null;
   schoolLevel: SchoolLevelValue;
   adjustSubjective: number;
@@ -26,7 +25,6 @@ export type LessonRecord = {
   status: LessonStatusValue;
   lessonStyle: LessonStyleValue;
   presentation: PresentationValue;
-  studentContext: string | null;
   device: DeviceValue | null;
   deviceNote: string | null;
   advancedTask: string | null;

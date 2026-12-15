@@ -141,7 +141,7 @@ describe("本物のDB: 授業の認可(持ち主はできる / 他人はでき�
       method: "POST",
       url: "/lessons",
       user: a,
-      body: lessonBody({ sourceText: "本文", userId: bRow.id }),
+      body: lessonBody({ unitName: "本文", userId: bRow.id }),
     });
     expect(created.statusCode).toBe(201);
     const id = idOf(created.json());
@@ -212,7 +212,7 @@ describe("本物のアプリ: Origin", () => {
       url: "/lessons",
       user: a,
       origin: null,
-      body: { sourceText: "x" },
+      body: { unitName: "x" },
     });
     const patch = await client.call({
       method: "PATCH",
