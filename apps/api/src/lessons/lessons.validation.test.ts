@@ -186,7 +186,14 @@ describe("授業の作成と入力の検査 (2-8)", () => {
       minimumLine: null,
     });
     expect(res.statusCode).toBe(200);
-    lessons.rows.get(id);
+    const row = lessons.rows.get(id);
+    expect([
+      row?.unitName,
+      row?.device,
+      row?.deviceNote,
+      row?.advancedTask,
+      row?.minimumLine,
+    ]).toEqual([null, null, null, null, null]);
   });
 
   it("重点の観点は0〜2個(空は、おまかせ)。3個は400", async () => {
