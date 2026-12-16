@@ -46,8 +46,8 @@ describe("本物のアプリ: ログに本文が出ない", () => {
         url: "/lessons",
         user: a,
         body: lessonBody({
-          ...{ sourceText: `本文 ${MARKER}` },
-          ...{ studentContext: `実情 ${MARKER}` },
+          sourceText: `本文 ${MARKER}`,
+          studentContext: `実情 ${MARKER}`,
         }),
       });
       expect(res.statusCode).toBe(500);
