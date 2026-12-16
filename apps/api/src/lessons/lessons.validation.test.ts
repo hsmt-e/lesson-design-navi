@@ -196,6 +196,47 @@ describe("授業の作成と入力の検査 (2-8)", () => {
     ]).toEqual([null, null, null, null, null]);
   });
 
+  it("本文の項目を送っても、使われず、保存されず、返らない(POST・一覧・詳細)", async () => {
+    const { app, lessons } = await setup();
+    const nbRes = await post(app, {
+      ...BODY,
+      sourceText: `本文 T216-NOBODY-MARKER`,
+      studentContext: `実情 T216-NOBODY-MARKER`,
+    });
+    expect(nbRes.statusCode).toBe(201);
+    expect(nbRes.body).not.toContain("T216-NOBODY-MARKER");
+    const nbCreated = nbRes.json();
+    const nbId = nbCreated.lesson?.id ?? nbCreated.id;
+    for (const url of [`/lessons/${nbId}`, "/lessons"]) {
+      const nbGot = await app.inject({
+        method: "GET",
+        url,
+        headers: asUser("user-a"),
+      });
+      expect(nbGot.body).not.toContain("T216-NOBODY-MARKER");
+    }
+    expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
+      "T216-NOBODY-MARKER",
+    );
+  });
+
+  it("本文の項目をPATCHで送っても、使われず、保存されず、返らない", async () => {
+    const { app, lessons } = await setup();
+    const nbFirst = await post(app, { ...BODY });
+    const nbCreated = nbFirst.json();
+    const nbId = nbCreated.lesson?.id ?? nbCreated.id;
+    const nbRes = await patch(app, nbId, {
+      unitName: "更新後",
+      sourceText: `本文 T216-NOBODY-MARKER`,
+      studentContext: `実情 T216-NOBODY-MARKER`,
+    });
+    expect(nbRes.statusCode).toBe(200);
+    expect(nbRes.body).not.toContain("T216-NOBODY-MARKER");
+    expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
+      "T216-NOBODY-MARKER",
+    );
+  });
+
   it("重点の観点は0〜2個(空は、おまかせ)。3個は400", async () => {
     const { app } = await setup();
     expect(

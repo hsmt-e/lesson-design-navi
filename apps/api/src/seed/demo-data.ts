@@ -11,7 +11,7 @@ export class SeedSetupError extends Error {
 export const DEMO_EMAIL = "demo@example.com";
 export const DEMO_LESSON_TTL_DAYS = 30;
 
-// 自作の架空の問題文。教科書や問題集の本文は使わない。
+// デモ授業の条件(問題文は、DBに保存しない。docs/demo-source-text.md を参照)
 export const DEMO_LESSON_BODY = {
   unitName: "数学Ⅰ 2次関数",
   schoolLevel: "MID",
