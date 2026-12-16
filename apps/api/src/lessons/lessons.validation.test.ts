@@ -17,6 +17,7 @@ import {
   TEST_NOW,
 } from "../testing/lesson-test-app.js";
 
+// 本文の項目を、わざと送る(消さない)
 const NO_BODY_MARKER = "T216-NOBODY-MARKER";
 
 const INVALID = { error: "invalid_input" };
@@ -199,7 +200,6 @@ describe("授業の作成と入力の検査 (2-8)", () => {
   });
 
   it("本文の項目を送っても、使われず、保存されず、返らない(POST・一覧・詳細)", async () => {
-    // T216-NOBODY: 本文の項目を、わざと送る(消さない)
     const { app, lessons } = await setup();
     const res = await post(app, {
       ...BODY,
@@ -227,7 +227,6 @@ describe("授業の作成と入力の検査 (2-8)", () => {
   });
 
   it("本文の項目をPATCHで送っても、使われず、保存されず、返らない", async () => {
-    // T216-NOBODY: 本文の項目を、わざと送る(消さない)
     const { app, lessons } = await setup();
     const first = await post(app, { ...BODY });
     const id = first.json().lesson.id as string;
