@@ -134,7 +134,6 @@ model ClassroomProfile {
 model Lesson {
   id                String        @id @default(cuid())
   userId            String
-  sourceText        String
   unitName          String?
   inferredUnit      String?
   inferredAim       String?
@@ -145,7 +144,6 @@ model Lesson {
   focusPerspectives Perspective[]
   durationMin       Int           @default(50)
   practiceSettings  Json          @default("{}")
-  studentContext    String?
   device            Device?
   deviceNote        String?
   advancedTask      String?

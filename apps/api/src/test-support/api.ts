@@ -60,7 +60,6 @@ export function lessonBody(
   extra: Record<string, unknown> = {},
 ): Record<string, unknown> {
   return {
-    sourceText: "二次関数のグラフの頂点を、式から読み取る練習。",
     schoolLevel: SCHOOL_LEVELS[0],
     ...extra,
   };

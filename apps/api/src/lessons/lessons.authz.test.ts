@@ -13,7 +13,7 @@ import {
 import { LESSON_LIST_LIMIT, type LessonRecord } from "./stores.js";
 
 const NOT_FOUND = { error: "not_found" };
-const ORIGINAL_TEXT = "二次関数の授業";
+const ORIGINAL_UNIT = "二次関数の授業";
 const future = new Date(TEST_NOW.getTime() + 10 * DAY_MS);
 const past = new Date(TEST_NOW.getTime() - 1000);
 const NON_DEFAULT_PAPER =
@@ -24,8 +24,7 @@ function lesson(over: Partial<LessonRecord> = {}): LessonRecord {
   return {
     id: "l-a1",
     userId: "user-a",
-    sourceText: ORIGINAL_TEXT,
-    unitName: null,
+    unitName: ORIGINAL_UNIT,
     schoolLevel: "MID",
     adjustSubjective: 0,
     adjustDialogic: 0,
@@ -36,7 +35,6 @@ function lesson(over: Partial<LessonRecord> = {}): LessonRecord {
     status: "DRAFT",
     lessonStyle: "HANDOUT",
     presentation: "BOARD_ONLY",
-    studentContext: null,
     device: null,
     deviceNote: null,
     advancedTask: null,
@@ -82,10 +80,10 @@ describe("授業の認可 (2-8)", () => {
       method: "PATCH",
       url: "/lessons/l-a1",
       headers: asUser("user-a"),
-      payload: { sourceText: "書き換えた本文" },
+      payload: { unitName: "書き換えた本文" },
     });
     expect(res.statusCode).toBe(200);
-    expect(lessons.rows.get("l-a1")?.sourceText).toBe("書き換えた本文");
+    expect(lessons.rows.get("l-a1")?.unitName).toBe("書き換えた本文");
   });
 
   it("持ち主は、自分の授業を削除できる", async () => {
@@ -114,13 +112,13 @@ describe("授業の認可 (2-8)", () => {
           method,
           url: `/lessons/${target}`,
           headers: asUser(actor),
-          payload: method === "PATCH" ? { sourceText: "乗っ取り" } : undefined,
+          payload: method === "PATCH" ? { unitName: "乗っ取り" } : undefined,
         });
         expect(res.statusCode).toBe(404);
         expect(res.json()).toEqual(NOT_FOUND);
       }
-      expect(lessons.rows.get("l-a1")?.sourceText).toBe(ORIGINAL_TEXT);
-      expect(lessons.rows.get("l-b1")?.sourceText).toBe(ORIGINAL_TEXT);
+      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_UNIT);
+      expect(lessons.rows.get("l-b1")?.unitName).toBe(ORIGINAL_UNIT);
     },
   );
 
@@ -184,11 +182,11 @@ describe("授業の認可 (2-8)", () => {
         url: "/lessons/l-a1",
         headers: asUser("user-a"),
         payload:
-          method === "PATCH" ? { sourceText: "期限切れの書き換え" } : undefined,
+          method === "PATCH" ? { unitName: "期限切れの書き換え" } : undefined,
       });
       expect(res.statusCode).toBe(404);
       expect(res.json()).toEqual(NOT_FOUND);
-      expect(lessons.rows.get("l-a1")?.sourceText).toBe(ORIGINAL_TEXT);
+      expect(lessons.rows.get("l-a1")?.unitName).toBe(ORIGINAL_UNIT);
     },
   );
 
@@ -311,7 +309,7 @@ describe("授業の認可 (2-8)", () => {
       method: "POST",
       url: "/lessons",
       headers: asUser("user-a"),
-      payload: { userId: "user-b", sourceText: "本文", schoolLevel: "MID" },
+      payload: { userId: "user-b", unitName: "本文", schoolLevel: "MID" },
     });
     expect(res.statusCode).toBe(201);
     expect(lessons.rows.get(res.json().lesson.id)?.userId).toBe("user-a");

@@ -23,7 +23,6 @@ async function makeLesson(userId: string, expiresAt: Date) {
   return prisma.lesson.create({
     data: {
       userId,
-      sourceText: "テスト用の授業",
       schoolLevel: "MID",
       expiresAt,
       activities: { create: [{ position: 1, content: "活動", plannedMin: 5 }] },

@@ -17,8 +17,11 @@ import {
   TEST_NOW,
 } from "../testing/lesson-test-app.js";
 
+// 本文の項目を、わざと送る(消さない)
+const NO_BODY_MARKER = "T216-NOBODY-MARKER";
+
 const INVALID = { error: "invalid_input" };
-const BODY = { sourceText: "二次関数の授業", schoolLevel: "MID" };
+const BODY = { schoolLevel: "MID" };
 const asUser = (id: string) => ({ "x-test-user": id });
 
 function other<T extends string>(values: readonly T[], current: T): T {
@@ -111,16 +114,6 @@ describe("授業の作成と入力の検査 (2-8)", () => {
     expect(res.json().lesson.lessonStyle).toBe(PROFILE_DEFAULTS.lessonStyle);
   });
 
-  it.each([
-    [8000, 201],
-    [8001, 400],
-  ])("sourceText が %i 文字なら %i", async (n, status) => {
-    const { app, lessons } = await setup();
-    const res = await post(app, { ...BODY, sourceText: "あ".repeat(n) });
-    expect(res.statusCode).toBe(status);
-    expect(lessons.rows.size).toBe(status === 201 ? 1 : 0);
-  });
-
   it.each(["adjustSubjective", "adjustDialogic", "adjustDeep"] as const)(
     "%s が範囲外(-2, 2)なら400",
     async (key) => {
@@ -155,7 +148,7 @@ describe("授業の作成と入力の検査 (2-8)", () => {
 
   it("400の本文は invalid_input だけで、何も保存されない", async () => {
     const { app, lessons } = await setup();
-    const res = await post(app, { ...BODY, sourceText: "" });
+    const res = await post(app, { ...BODY, durationMin: 0 });
     expect(res.statusCode).toBe(400);
     expect(res.json()).toEqual(INVALID);
     const noBody = await app.inject({
@@ -182,7 +175,6 @@ describe("授業の作成と入力の検査 (2-8)", () => {
       await post(app, {
         ...BODY,
         unitName: "単元",
-        studentContext: "実情",
         device: DEVICE_VALUES[0],
         deviceNote: "メモ",
         advancedTask: "発展",
@@ -191,7 +183,6 @@ describe("授業の作成と入力の検査 (2-8)", () => {
     ).json().lesson.id as string;
     const res = await patch(app, id, {
       unitName: null,
-      studentContext: null,
       device: null,
       deviceNote: null,
       advancedTask: null,
@@ -201,18 +192,56 @@ describe("授業の作成と入力の検査 (2-8)", () => {
     const row = lessons.rows.get(id);
     expect([
       row?.unitName,
-      row?.studentContext,
       row?.device,
       row?.deviceNote,
       row?.advancedTask,
       row?.minimumLine,
-    ]).toEqual([null, null, null, null, null, null]);
+    ]).toEqual([null, null, null, null, null]);
   });
 
-  it("sourceText は、null にできない(400)", async () => {
-    const { app } = await setup();
-    const id = (await post(app, BODY)).json().lesson.id as string;
-    expect((await patch(app, id, { sourceText: null })).statusCode).toBe(400);
+  it("本文の項目を送っても、使われず、保存されず、返らない(POST・一覧・詳細)", async () => {
+    const { app, lessons } = await setup();
+    const res = await post(app, {
+      ...BODY,
+      sourceText: `本文 ${NO_BODY_MARKER}`,
+      studentContext: `実情 ${NO_BODY_MARKER}`,
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.body).not.toContain(NO_BODY_MARKER);
+    const id = res.json().lesson.id as string;
+    expect(id).toBeTruthy();
+    for (const url of [`/lessons/${id}`, "/lessons"]) {
+      const got = await app.inject({
+        method: "GET",
+        url,
+        headers: asUser("user-a"),
+      });
+      expect(got.statusCode).toBe(200);
+      expect(got.body).toContain(id);
+      expect(got.body).not.toContain(NO_BODY_MARKER);
+    }
+    expect(lessons.rows.size).toBeGreaterThan(0);
+    expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
+      NO_BODY_MARKER,
+    );
+  });
+
+  it("本文の項目をPATCHで送っても、使われず、保存されず、返らない", async () => {
+    const { app, lessons } = await setup();
+    const first = await post(app, { ...BODY });
+    const id = first.json().lesson.id as string;
+    const res = await patch(app, id, {
+      unitName: "更新後",
+      sourceText: `本文 ${NO_BODY_MARKER}`,
+      studentContext: `実情 ${NO_BODY_MARKER}`,
+    });
+    expect(res.statusCode).toBe(200);
+    expect(lessons.rows.get(id)?.unitName).toBe("更新後");
+    expect(res.body).not.toContain(NO_BODY_MARKER);
+    expect(lessons.rows.size).toBeGreaterThan(0);
+    expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
+      NO_BODY_MARKER,
+    );
   });
 
   it("重点の観点は0〜2個(空は、おまかせ)。3個は400", async () => {

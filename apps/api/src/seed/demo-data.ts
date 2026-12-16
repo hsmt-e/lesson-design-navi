@@ -11,23 +11,12 @@ export class SeedSetupError extends Error {
 export const DEMO_EMAIL = "demo@example.com";
 export const DEMO_LESSON_TTL_DAYS = 30;
 
-// 自作の架空の問題文。教科書や問題集の本文は使わない。
+// デモ授業の条件(問題文は、DBに保存しない。docs/demo-source-text.md を参照)
 export const DEMO_LESSON_BODY = {
-  sourceText: [
-    "【2次関数の最大・最小】ねらい: 頂点と定義域の端を見比べて、最大・最小を判断する",
-    "",
-    "問1 関数 y = x² − 6x + 4 の最小値と、そのときの x の値を求めなさい。",
-    "",
-    "問2 関数 y = −2x² + 8x − 3(0 ≦ x ≦ 3)の最大値と最小値を、それぞれ求めなさい。",
-    "",
-    "問3 長さ24 m の柵を使って、壁に沿った長方形の花壇を作る。壁の側には柵を使わないとき、花壇の面積が最大になる縦と横の長さを求めなさい。",
-  ].join("\n"),
   unitName: "数学Ⅰ 2次関数",
   schoolLevel: "MID",
   durationMin: 50,
   device: "ONE_PER_STUDENT_SCHOOL",
-  studentContext:
-    "架空のクラス。平方完成の計算は安定しているが、文章題で式を立てる場面で手が止まる生徒が多い。",
   advancedTask:
     "問3の花壇を、壁の角に作る場合(壁に接する辺が2つ)に変えて、面積が最大になる形を考える。",
   minimumLine:
