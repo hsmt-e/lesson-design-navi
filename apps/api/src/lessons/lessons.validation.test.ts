@@ -17,6 +17,8 @@ import {
   TEST_NOW,
 } from "../testing/lesson-test-app.js";
 
+const NO_BODY_MARKER = "T216-NOBODY-MARKER";
+
 const INVALID = { error: "invalid_input" };
 const BODY = { schoolLevel: "MID" };
 const asUser = (id: string) => ({ "x-test-user": id });
@@ -197,43 +199,48 @@ describe("授業の作成と入力の検査 (2-8)", () => {
   });
 
   it("本文の項目を送っても、使われず、保存されず、返らない(POST・一覧・詳細)", async () => {
+    // T216-NOBODY: 本文の項目を、わざと送る(消さない)
     const { app, lessons } = await setup();
-    const nbRes = await post(app, {
+    const res = await post(app, {
       ...BODY,
-      sourceText: `本文 T216-NOBODY-MARKER`,
-      studentContext: `実情 T216-NOBODY-MARKER`,
+      sourceText: `本文 ${NO_BODY_MARKER}`,
+      studentContext: `実情 ${NO_BODY_MARKER}`,
     });
-    expect(nbRes.statusCode).toBe(201);
-    expect(nbRes.body).not.toContain("T216-NOBODY-MARKER");
-    const nbCreated = nbRes.json();
-    const nbId = nbCreated.lesson?.id ?? nbCreated.id;
-    for (const url of [`/lessons/${nbId}`, "/lessons"]) {
-      const nbGot = await app.inject({
+    expect(res.statusCode).toBe(201);
+    expect(res.body).not.toContain(NO_BODY_MARKER);
+    const id = res.json().lesson.id as string;
+    expect(id).toBeTruthy();
+    for (const url of [`/lessons/${id}`, "/lessons"]) {
+      const got = await app.inject({
         method: "GET",
         url,
         headers: asUser("user-a"),
       });
-      expect(nbGot.body).not.toContain("T216-NOBODY-MARKER");
+      expect(got.statusCode).toBe(200);
+      expect(got.body).toContain(id);
+      expect(got.body).not.toContain(NO_BODY_MARKER);
     }
+    expect(lessons.rows.size).toBeGreaterThan(0);
     expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
-      "T216-NOBODY-MARKER",
+      NO_BODY_MARKER,
     );
   });
 
   it("本文の項目をPATCHで送っても、使われず、保存されず、返らない", async () => {
+    // T216-NOBODY: 本文の項目を、わざと送る(消さない)
     const { app, lessons } = await setup();
-    const nbFirst = await post(app, { ...BODY });
-    const nbCreated = nbFirst.json();
-    const nbId = nbCreated.lesson?.id ?? nbCreated.id;
-    const nbRes = await patch(app, nbId, {
+    const first = await post(app, { ...BODY });
+    const id = first.json().lesson.id as string;
+    const res = await patch(app, id, {
       unitName: "更新後",
-      sourceText: `本文 T216-NOBODY-MARKER`,
-      studentContext: `実情 T216-NOBODY-MARKER`,
+      sourceText: `本文 ${NO_BODY_MARKER}`,
+      studentContext: `実情 ${NO_BODY_MARKER}`,
     });
-    expect(nbRes.statusCode).toBe(200);
-    expect(nbRes.body).not.toContain("T216-NOBODY-MARKER");
+    expect(res.statusCode).toBe(200);
+    expect(res.body).not.toContain(NO_BODY_MARKER);
+    expect(lessons.rows.size).toBeGreaterThan(0);
     expect(JSON.stringify([...lessons.rows.values()])).not.toContain(
-      "T216-NOBODY-MARKER",
+      NO_BODY_MARKER,
     );
   });
 
