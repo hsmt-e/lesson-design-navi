@@ -237,6 +237,7 @@ describe("授業の作成と入力の検査 (2-8)", () => {
       studentContext: `実情 ${NO_BODY_MARKER}`,
     });
     expect(res.statusCode).toBe(200);
+    expect(lessons.rows.get(id)?.unitName).toBe("更新後");
     expect(res.body).not.toContain(NO_BODY_MARKER);
     expect(lessons.rows.size).toBeGreaterThan(0);
     expect(JSON.stringify([...lessons.rows.values()])).not.toContain(

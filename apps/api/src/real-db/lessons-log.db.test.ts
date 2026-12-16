@@ -38,6 +38,10 @@ describe("本物のアプリ: ログに本文が出ない", () => {
       mapDeps: (d) => ({ ...d, lessons: throwing(d["lessons"]) }),
     });
     try {
+      // 対照確認: ログの集め方が、マーカーを拾えること(拾えなければ、下の not.toContain は、何も見ていない)
+      r.app.log.error(`対照確認 ${MARKER}`);
+      expect(logText).toContain(MARKER);
+      logText = "";
       const c = makeClient(r.app, r.origin);
       await truncateAll(r.prisma);
       const a = await c.signUp("a");
