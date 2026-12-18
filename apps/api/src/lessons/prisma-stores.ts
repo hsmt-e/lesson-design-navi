@@ -46,7 +46,7 @@ export function createPrismaLessonStores(
       upsert: (userId, patch) =>
         prisma.classroomProfile.upsert({
           where: { userId },
-          create: { userId, ...patch },
+          create: { ...patch, userId },
           update: patch,
         }),
     },

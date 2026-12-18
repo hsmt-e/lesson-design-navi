@@ -160,7 +160,7 @@ describe("期限切れの削除(本物のDB)", () => {
     expect(await prisma.user.count()).toBe(1);
   });
 
-  it("User と Lesson を指す外部キーは、すべて CASCADE(Activity を指すものは、CASCADE か SET NULL)", async () => {
+  it("User と Lesson を指す外部キーは、すべて CASCADE(Activity を指すものも、CASCADE)", async () => {
     const rows = await prisma.$queryRaw<
       { child: string; parent: string; rule: string }[]
     >`
@@ -176,7 +176,7 @@ describe("期限切れの削除(本物のDB)", () => {
     );
     const loose = rows.filter(
       (row) =>
-        row.parent === '"Activity"' && row.rule !== "c" && row.rule !== "n",
+        row.parent === '"Activity"' && row.rule !== "c",
     );
     expect({ strict, loose }).toEqual({ strict: [], loose: [] });
   });

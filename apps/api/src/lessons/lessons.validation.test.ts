@@ -266,3 +266,31 @@ describe("授業の作成と入力の検査 (2-8)", () => {
     expect(lessons.rows.get(id)?.focusPerspectives).toEqual([]);
   });
 });
+
+// 遡及レビュー2-19: 上限の境界。数字は、定数を共有せず、直接書く
+it.each([["unitName", 100], ["deviceNote", 100], ["advancedTask", 500], ["minimumLine", 500]] as const)(
+  "%s は %i 文字まで(1文字超えると400)",
+  async (key, max) => {
+    const { app } = await setup();
+    expect((await post(app, { ...BODY, [key]: "あ".repeat(max) })).statusCode).toBe(201);
+    expect((await post(app, { ...BODY, [key]: "あ".repeat(max + 1) })).statusCode).toBe(400);
+  },
+);
+
+it.each([[1, 201], [180, 201], [0, 400], [181, 400]] as const)(
+  "durationMin %i は %i",
+  async (value, status) => {
+    const { app } = await setup();
+    expect((await post(app, { ...BODY, durationMin: value })).statusCode).toBe(status);
+  },
+);
+
+// 遡及レビュー2-19: practiceSettings は JSON の長さ 2000 まで
+it.each([[2000, 201], [2001, 400]] as const)(
+  "practiceSettings は JSON で %i 文字のとき %i",
+  async (len, status) => {
+    const { app } = await setup();
+    const practiceSettings = { k: "あ".repeat(len - JSON.stringify({ k: "" }).length) };
+    expect((await post(app, { ...BODY, practiceSettings })).statusCode).toBe(status);
+  },
+);
