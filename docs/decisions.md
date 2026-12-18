@@ -302,3 +302,7 @@
 - 期限の確認がストア側(`findOwned`・`updateOwned`・`deleteOwned` の where)にない。いまは、ルートが `getOwnedLesson` を先に呼ぶことに依存している。→ 2-13 で、活動のAPIが `getOwnedLesson` 経由になっていることと、期限切れの授業の活動が404になることを、テストで確かめる。
 - 授業の作成数の上限と、書き込みAPI(`POST /lessons`・`PUT /profile`)の回数制限が未決。→ 9-4。
 - `routes.ts` の既定値(`durationMin ?? 50` など)が、`schema.prisma` の `@default` の手書きの写し。照合テストがない。→ 2-21。
+- 再レビュー(12/18)は Approve(Critical 0 / Important 0)。直さなかった提案と、その扱い:
+  - 一覧の期限の境目(実物は prisma-stores.ts の gt)が、実DBで固定されていない。偽のストアのテストは、偽の実装を見るだけ。→ 2-13 で、期限を扱う窓口のテストを足すときに、store.list を直接呼ぶ実DBのテストを足す。
+  - update: patch に userId が通る経路は、Zod が未知のキーを捨てる限り起きない。スキーマを .passthrough() などに変える前に、型で userId を持たない patch を渡す形にする(いまは対応しない)。
+  - 実DBの PATCH のテストが、列挙型の値をDBから引いている。複雑だが動いている。整理は任意(いまは対応しない)。
