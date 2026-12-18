@@ -9,6 +9,7 @@ import {
 } from "vitest";
 import { lessonBody, makeClient, type TestUser } from "../test-support/api.js";
 import { makeRealApp } from "../test-support/real-app.js";
+import type { UserStore } from "../auth/user-store.js";
 import { truncateAll } from "../test-support/test-db.js";
 import { PROFILE_DEFAULTS, TERMS_VERSION } from "@lesson/shared";
 
@@ -122,5 +123,44 @@ describe("同意していない利用者の制限(2-17)", () => {
   it("未ログインは、同意の確認より先に 401", async () => {
     expect((await create(null)).statusCode).toBe(401);
     expect((await patch(null, "x")).statusCode).toBe(401);
+  });
+});
+
+describe("同意の確認で、DBが失敗したとき(2-17)", () => {
+  it("通さずに 500 で、授業は作られない", async () => {
+    let armed = false;
+    let calls = 0;
+    const failing = await makeRealApp({
+      mapDeps: (d) => {
+        const base = d["userStore"] as UserStore;
+        return {
+          ...d,
+          userStore: {
+            ...base,
+            findById: async (id: string) => {
+              // 1回目は requireAuth(本物)、2回目が requireTermsAgreement(失敗させる)
+              if (armed && ++calls >= 2) throw new Error("db down");
+              return base.findById(id);
+            },
+          },
+        };
+      },
+    });
+    try {
+      const c = makeClient(failing.app, failing.origin);
+      const a = await c.signUp("a");
+      armed = true;
+      const res = await c.call({
+        method: "POST",
+        url: "/lessons",
+        user: a,
+        body: lessonBody(),
+      });
+      expect(res.statusCode).toBe(500);
+      expect(calls).toBe(2); // 同意の確認まで届いて、そこで失敗した
+      expect(await failing.prisma.lesson.count()).toBe(0);
+    } finally {
+      await failing.close();
+    }
   });
 });
