@@ -18,7 +18,12 @@ export async function createLessonTestApp(stores: LessonModuleDeps) {
     request.user = { id, email: `${id}@example.test` };
   };
   await registerProtectedRoutes(app, requireAuth, async (scope) => {
-    registerLessonRoutes(scope, { ...stores, now: () => TEST_NOW });
+    registerLessonRoutes(scope, {
+      ...stores,
+      now: () => TEST_NOW,
+      // 同意の確認は real-db/terms-gate.db.test.ts で見る。ここでは通す
+      requireTermsAgreement: async () => {},
+    });
   });
   await app.ready();
   return app;

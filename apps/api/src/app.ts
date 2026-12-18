@@ -3,6 +3,7 @@ import {
   createRequireAuth,
   registerProtectedRoutes,
 } from "./auth/require-auth.js";
+import { createRequireTermsAgreement } from "./auth/require-terms.js";
 import {
   DEFAULT_AUTH_LIMITS,
   registerAuthRoutes,
@@ -115,10 +116,15 @@ export async function buildApp(
   const requireAuth = createRequireAuth(deps, {
     isProduction: config.isProduction,
   });
+  const requireTermsAgreement = createRequireTermsAgreement(deps.userStore);
   const lessons = deps.lessons;
   const account = deps.account;
   await registerProtectedRoutes(app, requireAuth, async (scope) => {
-    registerLessonRoutes(scope, { ...lessons, now: () => new Date() });
+    registerLessonRoutes(scope, {
+      ...lessons,
+      now: () => new Date(),
+      requireTermsAgreement,
+    });
     if (account) {
       registerAccountRoutes(scope, {
         account,

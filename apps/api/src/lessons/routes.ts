@@ -6,10 +6,14 @@ import {
   updateLessonSchema,
   type ProfileValues,
 } from "@lesson/shared";
+import type { RequireTermsAgreement } from "../auth/require-terms.js";
 import { getOwnedLesson } from "./lesson-access.js";
 import type { LessonModuleDeps, LessonRecord } from "./stores.js";
 
-export type LessonRouteDeps = LessonModuleDeps & { now: () => Date };
+export type LessonRouteDeps = LessonModuleDeps & {
+  now: () => Date;
+  requireTermsAgreement: RequireTermsAgreement;
+};
 
 /** 保存期限(日)。decisions.md の D-2 に合わせる。更新しても延長しない。 */
 export const LESSON_TTL_DAYS = 30;
@@ -65,13 +69,14 @@ export function registerLessonRoutes(
   deps: LessonRouteDeps,
 ): void {
   const { lessonStore, profileStore, now } = deps;
+  const agreed = { onRequest: deps.requireTermsAgreement };
 
   scope.get("/lessons", async (request) => {
     const lessons = await lessonStore.list(currentUserId(request), now());
     return { lessons: lessons.map(toLessonResponse) };
   });
 
-  scope.post("/lessons", async (request, reply) => {
+  scope.post("/lessons", agreed, async (request, reply) => {
     const parsed = createLessonSchema.safeParse(request.body);
     if (!parsed.success) return reply.code(400).send(INVALID_INPUT);
     const userId = currentUserId(request);
@@ -111,7 +116,7 @@ export function registerLessonRoutes(
     return { lesson: toLessonResponse(lesson) };
   });
 
-  scope.patch("/lessons/:id", async (request, reply) => {
+  scope.patch("/lessons/:id", agreed, async (request, reply) => {
     const userId = currentUserId(request);
     const { id } = request.params as { id: string };
     // 持ち主の確認を先に行う(400と404の違いで、授業の存在が分からないようにする)
