@@ -11,6 +11,7 @@ import {
   type AuthLimits,
 } from "./auth/routes.js";
 import { applySecurity, type SecurityConfig } from "./auth/security.js";
+import { registerActivityRoutes } from "./lessons/activity-routes.js";
 import { registerLessonRoutes } from "./lessons/routes.js";
 import type { LessonModuleDeps } from "./lessons/stores.js";
 import { describeErrorForLog } from "./lessons/safe-error-log.js";
@@ -125,6 +126,14 @@ export async function buildApp(
       now: () => new Date(),
       requireTermsAgreement,
     });
+    if (lessons.activityStore) {
+      registerActivityRoutes(scope, {
+        lessonStore: lessons.lessonStore,
+        activityStore: lessons.activityStore,
+        now: () => new Date(),
+        requireTermsAgreement,
+      });
+    }
     if (account) {
       registerAccountRoutes(scope, {
         account,

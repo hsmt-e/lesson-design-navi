@@ -57,3 +57,13 @@ export const activityInputSchema = z.object({
   plannedMin: z.number().int().min(1).max(120),
   boardPoint: z.string().max(500).optional(),
 });
+
+/** 活動の更新の入力。どの項目も省略できる。boardPoint は、null で空にできる。知らない項目は、捨てられる。 */
+export const activityUpdateSchema = activityInputSchema.partial().extend({
+  boardPoint: z.string().max(500).nullable().optional(),
+});
+
+/** 活動の並べ替えの入力。上限は、授業あたりの活動数と同じ。 */
+export const activityOrderSchema = z.object({
+  activityIds: z.array(z.string().min(1)).max(MAX_ACTIVITIES_PER_LESSON),
+});
