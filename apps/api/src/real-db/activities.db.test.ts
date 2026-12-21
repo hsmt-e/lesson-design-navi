@@ -569,3 +569,73 @@ describe("授業の一覧の期限の境目(2-19 の引き継ぎ。本物のDB�
     expect(earlier.sort()).toEqual([atT.id, afterT.id].sort());
   });
 });
+
+describe("活動のAPI: 更新で送っても変わらない項目 (2-13)", () => {
+  it("更新: position・lessonId・editedByTeacher を送っても、変わらない", async () => {
+    const c = await setup();
+    const other = await client.createLesson(c.a);
+    const before = await snapshot();
+    const res = await patch(c.a, c.id0, {
+      content: "変更",
+      position: 99,
+      lessonId: other,
+      editedByTeacher: true,
+    });
+    expect(res.statusCode).toBe(200);
+    const row = await real.prisma.activity.findUniqueOrThrow({
+      where: { id: c.id0 },
+    });
+    expect(row.content).toBe("変更");
+    expect(row.lessonId).toBe(c.lessonId);
+    expect(row.position).toBe(before.find((r) => r.id === c.id0)?.position);
+    expect(row.editedByTeacher).toBe(false);
+  });
+});
+
+describe("活動のAPI: 何も変えない操作では、下書きに戻さない (2-13)", () => {
+  it("何も変えない更新・並べ替えでは、確定済みのまま。実際に変えると、下書きに戻る", async () => {
+    const c = await setup();
+    await real.prisma.lesson.update({
+      where: { id: c.lessonId },
+      data: { status: "CONFIRMED" },
+    });
+    const noops = [
+      await patch(c.a, c.id0, {}),
+      // 知らない項目だけ(スキーマが捨てるので、中身は空と同じ)
+      await patch(c.a, c.id0, { lessonId: "x", position: 9 }),
+      // いまと同じ順序
+      await order(c.a, c.lessonId, orderBody([c.id0, c.id1])),
+    ];
+    for (const r of noops) expect(r.statusCode).toBe(200);
+    expect(await statusOf(c.lessonId)).toBe("CONFIRMED");
+
+    // 対照確認: 実際に変える更新では、下書きに戻る(上の確認が、空振りでないこと)
+    expect((await patch(c.a, c.id0, { content: "変更" })).statusCode).toBe(200);
+    expect(await statusOf(c.lessonId)).toBe("DRAFT");
+  });
+});
+
+describe("活動のAPI: 同時の更新・削除・追加・並べ替え (2-13。ロックの順序)", () => {
+  it("確定済みの授業で、同時に走っても 500 にならず、位置は重複しない", async () => {
+    const a = await client.signUp("a");
+    const lessonId = await client.createLesson(a);
+    const ids = await seed(lessonId, 6);
+    await real.prisma.lesson.update({
+      where: { id: lessonId },
+      data: { status: "CONFIRMED" },
+    });
+    const at = (i: number) => ids[i] ?? "";
+    const rs = await Promise.all([
+      patch(a, at(0), { content: "変更0" }),
+      patch(a, at(1), { content: "変更1" }),
+      order(a, lessonId, orderBody([...ids].reverse())),
+      order(a, lessonId, orderBody([at(1), at(0), ...ids.slice(2)])),
+      del(a, at(5)),
+      post(a, lessonId),
+    ]);
+    for (const r of rs) expect(r.statusCode).toBeLessThan(500);
+    const positions = (await snapshot()).map((r) => r.position);
+    expect(new Set(positions).size).toBe(positions.length);
+    expect(Math.min(...positions)).toBeGreaterThanOrEqual(FIRST);
+  });
+});

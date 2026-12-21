@@ -14,6 +14,21 @@ const SELECT = {
   editedByTeacher: true,
 } as const;
 
+/**
+ * 授業の行を、持ち主の確認つきでロックする。書き込みは、必ず最初にこれを呼ぶ
+ * (ロックの順序を、授業 → 活動に統一して、同時の操作の待ち合い(デッドロック)を避ける)。
+ */
+async function lockOwnedLesson(
+  tx: Pick<PrismaClient, "$queryRaw">,
+  userId: string,
+  lessonId: string,
+): Promise<boolean> {
+  const rows = await tx.$queryRaw<
+    { id: string }[]
+  >`SELECT "id" FROM "Lesson" WHERE "id" = ${lessonId} AND "userId" = ${userId} FOR UPDATE`;
+  return rows.length === 1;
+}
+
 /** 確定済みの授業を編集したら、下書きに戻す(6-7)。編集と同じトランザクションの中で呼ぶ。 */
 async function resetToDraft(
   tx: Pick<PrismaClient, "lesson">,
@@ -61,13 +76,9 @@ export function createPrismaActivityStore(prisma: PrismaClient): ActivityStore {
 
     add: (userId, lessonId, input, max) =>
       prisma.$transaction(async (tx) => {
-        const lesson = await tx.lesson.findFirst({
-          where: { id: lessonId, userId },
-          select: { id: true },
-        });
-        if (!lesson) return { kind: "not_found" as const };
         // 同時の追加で、数え間違い・位置の重複が起きないよう、授業の行をロックする
-        await tx.$queryRaw`SELECT "id" FROM "Lesson" WHERE "id" = ${lessonId} FOR UPDATE`;
+        if (!(await lockOwnedLesson(tx, userId, lessonId)))
+          return { kind: "not_found" as const };
         const agg = await tx.activity.aggregate({
           where: { lessonId },
           _count: { _all: true },
@@ -98,16 +109,21 @@ export function createPrismaActivityStore(prisma: PrismaClient): ActivityStore {
           select: { lessonId: true },
         });
         if (!found) return null;
-        await tx.activity.updateMany({
-          where: { id, lessonId: found.lessonId },
-          data: patch,
-        });
+        if (!(await lockOwnedLesson(tx, userId, found.lessonId))) return null;
+        // 何も変えない更新(空の本文)では、書き込まず、下書きにも戻さない
+        const noop = Object.values(patch).every((v) => v === undefined);
+        if (!noop) {
+          await tx.activity.updateMany({
+            where: { id, lessonId: found.lessonId },
+            data: patch,
+          });
+        }
         const activity = await tx.activity.findFirst({
           where: { id, lessonId: found.lessonId },
           select: SELECT,
         });
         if (!activity) return null;
-        await resetToDraft(tx, userId, found.lessonId);
+        if (!noop) await resetToDraft(tx, userId, found.lessonId);
         return activity;
       }),
 
@@ -118,6 +134,7 @@ export function createPrismaActivityStore(prisma: PrismaClient): ActivityStore {
           select: { lessonId: true },
         });
         if (!found) return false;
+        if (!(await lockOwnedLesson(tx, userId, found.lessonId))) return false;
         const { count } = await tx.activity.deleteMany({
           where: { id, lessonId: found.lessonId },
         });
@@ -129,12 +146,7 @@ export function createPrismaActivityStore(prisma: PrismaClient): ActivityStore {
     reorder: (userId, lessonId, orderedIds) =>
       prisma.$transaction(
         async (tx) => {
-          const lesson = await tx.lesson.findFirst({
-            where: { id: lessonId, userId },
-            select: { id: true },
-          });
-          if (!lesson) return null;
-          await tx.$queryRaw`SELECT "id" FROM "Lesson" WHERE "id" = ${lessonId} FOR UPDATE`;
+          if (!(await lockOwnedLesson(tx, userId, lessonId))) return null;
           const current = await tx.activity.findMany({
             where: { lessonId },
             orderBy: { position: "asc" },
@@ -148,16 +160,20 @@ export function createPrismaActivityStore(prisma: PrismaClient): ActivityStore {
           ) {
             return "mismatch" as const;
           }
-          // (lessonId, position) は一意。1段階目で、いったん負の位置に退避してから、2段階目で、元の位置の集合へ割り当てる
-          for (const [i, c] of current.entries()) {
-            await moveTo(tx, c.id, lessonId, -(i + 1));
+          // いまと同じ順序なら、書き込まず、下書きにも戻さない
+          const same = current.every((c, i) => c.id === orderedIds[i]);
+          if (!same) {
+            // (lessonId, position) は一意。1段階目で、いったん負の位置に退避してから、2段階目で、元の位置の集合へ割り当てる
+            for (const [i, c] of current.entries()) {
+              await moveTo(tx, c.id, lessonId, -(i + 1));
+            }
+            for (const [i, id] of orderedIds.entries()) {
+              const slot = current[i];
+              if (!slot) throw new Error("unreachable: slot");
+              await moveTo(tx, id, lessonId, slot.position);
+            }
+            await resetToDraft(tx, userId, lessonId);
           }
-          for (const [i, id] of orderedIds.entries()) {
-            const slot = current[i];
-            if (!slot) throw new Error("unreachable: slot");
-            await moveTo(tx, id, lessonId, slot.position);
-          }
-          await resetToDraft(tx, userId, lessonId);
           return tx.activity.findMany({
             where: { lessonId },
             orderBy: { position: "asc" },
