@@ -1,3 +1,4 @@
+import type { ActivityStore } from "./activity-stores.js";
 import type {
   DeviceValue,
   LessonStatusValue,
@@ -65,4 +66,6 @@ export interface ProfileStore {
 export type LessonModuleDeps = {
   lessonStore: LessonStore;
   profileStore: ProfileStore;
+  /** 活動の窓口。渡さないと、活動のAPIは登録されない(偽の窓口のテスト用アプリは、渡さない) */
+  activityStore?: ActivityStore;
 };
