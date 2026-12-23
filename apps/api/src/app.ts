@@ -109,6 +109,17 @@ export async function buildApp(
       .send({ error: CLIENT_ERROR_NAMES[statusCode] ?? "bad_request" });
   });
 
+  // 無いパスも、ほかと同じエラーの形にする(標準の本文は、URL をそのまま返す)
+  app.setNotFoundHandler((_request, reply) =>
+    reply.code(404).send({ error: "not_found" }),
+  );
+  // URL の ID に NUL 文字があると DB のエラー(500)になるので、無い扱いにする
+  app.addHook("preValidation", async (request, reply) => {
+    const params = Object.values((request.params ?? {}) as object);
+    if (params.some((v) => String(v).includes("\u0000")))
+      return reply.code(404).send({ error: "not_found" });
+  });
+
   // ルートを登録するより前に呼ぶ(フックは、あとから登録したルートにだけ効く)
   await applySecurity(app, config);
 

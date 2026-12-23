@@ -55,10 +55,12 @@ describe("本物のDB: PATCH で空にする・更新する(遡及レビュー2-
       ? `ARRAY['${focus.label}']::"${focus.tname}"[]`
       : `ARRAY['x']`;
     await real.prisma.$executeRawUnsafe(
-      `UPDATE "Lesson" SET "device" = ${deviceSql}, "deviceNote" = 'メモ', "focusPerspectives" = ${focusSql} WHERE "id" = $1`,
+      `UPDATE "Lesson" SET "device" = ${deviceSql}, "deviceNote" = 'メモ', "focusPerspectives" = ${focusSql}, "practiceSettings" = '{"memo":"前"}'::jsonb WHERE "id" = $1`,
       id,
     );
-    const before = await real.prisma.lesson.findUniqueOrThrow({ where: { id } });
+    const before = await real.prisma.lesson.findUniqueOrThrow({
+      where: { id },
+    });
     expect(before.device).not.toBeNull();
     expect(before.deviceNote).toBe("メモ");
     expect(before.focusPerspectives).toHaveLength(1);
@@ -71,7 +73,7 @@ describe("本物のDB: PATCH で空にする・更新する(遡及レビュー2-
         device: null,
         deviceNote: null,
         focusPerspectives: [],
-        practiceSettings: { memo: "更新" },
+        practiceSettings: {},
       },
     });
     expect(res.statusCode).toBe(200);
@@ -80,6 +82,6 @@ describe("本物のDB: PATCH で空にする・更新する(遡及レビュー2-
     expect(after.device).toBeNull();
     expect(after.deviceNote).toBeNull();
     expect(after.focusPerspectives).toEqual([]);
-    expect(after.practiceSettings).toEqual({ memo: "更新" });
+    expect(after.practiceSettings).toEqual({});
   });
 });

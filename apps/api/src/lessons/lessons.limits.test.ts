@@ -41,9 +41,13 @@ describe("入力の上限の境界(遡及レビュー2-19)", () => {
     ["minimumLine", 500],
   ] as const)("%s は %i 文字まで(1文字超えると400)", async (key, max) => {
     const { app, lessons } = await setup();
-    expect((await post(app, { ...BODY, [key]: "あ".repeat(max) })).statusCode).toBe(201);
+    expect(
+      (await post(app, { ...BODY, [key]: "あ".repeat(max) })).statusCode,
+    ).toBe(201);
     const before = lessons.rows.size;
-    expect((await post(app, { ...BODY, [key]: "あ".repeat(max + 1) })).statusCode).toBe(400);
+    expect(
+      (await post(app, { ...BODY, [key]: "あ".repeat(max + 1) })).statusCode,
+    ).toBe(400);
     expect(lessons.rows.size).toBe(before);
   });
 
@@ -54,17 +58,18 @@ describe("入力の上限の境界(遡及レビュー2-19)", () => {
     [181, 400],
   ] as const)("durationMin %i は %i", async (value, status) => {
     const { app } = await setup();
-    expect((await post(app, { ...BODY, durationMin: value })).statusCode).toBe(status);
+    expect((await post(app, { ...BODY, durationMin: value })).statusCode).toBe(
+      status,
+    );
   });
 
   it.each([
-    [2000, 201],
-    [2001, 400],
-  ] as const)("practiceSettings は JSON で %i 文字のとき %i", async (len, status) => {
+    [{}, 201],
+    [{ memo: "本文" }, 400],
+  ] as const)("practiceSettings が %o のとき %i", async (value, status) => {
     const { app } = await setup();
-    const pad = len - JSON.stringify({ k: "" }).length;
-    const practiceSettings = { k: "あ".repeat(pad) };
-    expect(JSON.stringify(practiceSettings).length).toBe(len);
-    expect((await post(app, { ...BODY, practiceSettings })).statusCode).toBe(status);
+    expect(
+      (await post(app, { ...BODY, practiceSettings: value })).statusCode,
+    ).toBe(status);
   });
 });
