@@ -1,0 +1,31 @@
+import { redirect, type RouteObject } from "react-router";
+import App from "./App.tsx";
+import { NotFoundPage } from "./pages/NotFoundPage.tsx";
+import { PlaceholderPage } from "./pages/PlaceholderPage.tsx";
+
+const page = (path: string, title: string): RouteObject => ({
+  path,
+  element: <PlaceholderPage title={title} />,
+});
+
+// ログインしていない人を止める仕組みは、3-5 で足す
+export const routes: RouteObject[] = [
+  {
+    path: "/",
+    element: <App />,
+    hydrateFallbackElement: <></>,
+    children: [
+      { index: true, loader: () => redirect("/lessons") },
+      page("login", "ログイン"),
+      page("lessons", "授業の一覧"),
+      page("lessons/new", "授業を作る"),
+      page("lessons/:id", "授業の編集"),
+      page("lessons/:id/print", "プリントの印刷"),
+      page("lessons/:id/board", "板書計画"),
+      page("settings", "設定"),
+      page("terms", "利用条件"),
+      page("about", "このアプリについて"),
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+];
