@@ -161,6 +161,23 @@ describe("DELETE /me/data(本物のDB)", () => {
   });
 });
 
+describe("DELETE /me/data と使用記録(本物のDB)", () => {
+  it("授業は消え、使用記録(AIの回数)は残る", async () => {
+    const user = await client.signUp("a");
+    const userId = await seedData(user);
+    await real.prisma.usageLog.create({
+      data: { userId, date: new Date("2026-12-22T00:00:00.000Z"), calls: 3 },
+    });
+
+    const res = await client.call({ method: "DELETE", url: "/me/data", user });
+
+    expect(res.statusCode).toBe(204);
+    expect((await countsFor(userId)).lessons).toBe(0);
+    const logs = await real.prisma.usageLog.findMany({ where: { userId } });
+    expect(logs.map((log) => log.calls)).toEqual([3]);
+  });
+});
+
 describe("DELETE /me(本物のDB)", () => {
   it("DELETE /me: 未ログインは401", async () => {
     const res = await client.call({ method: "DELETE", url: "/me" });

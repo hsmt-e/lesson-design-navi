@@ -126,6 +126,35 @@ describe("同意していない利用者の制限(2-17)", () => {
   });
 });
 
+describe("登録時の同意の記録(本物のDB)", () => {
+  it("同意して登録すると、版と日時が保存される", async () => {
+    const before = Date.now();
+    const a = await client.signUp("a");
+    const row = await real.prisma.user.findUniqueOrThrow({
+      where: { email: a.email },
+    });
+    expect(row.termsVersion).toBe(TERMS_VERSION);
+    const at = row.termsAcceptedAt?.getTime();
+    expect(at).toBeGreaterThanOrEqual(before);
+    expect(at).toBeLessThanOrEqual(Date.now());
+  });
+
+  it("同意しないと、400 で、ユーザーは作られない", async () => {
+    const res = await client.call({
+      method: "POST",
+      url: "/auth/register",
+      body: {
+        email: "no-consent@example.test",
+        password: `pw-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        termsAccepted: false,
+        termsVersion: TERMS_VERSION,
+      },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(await real.prisma.user.count()).toBe(0);
+  });
+});
+
 describe("同意の確認で、DBが失敗したとき(2-17)", () => {
   it("通さずに 500 で、授業は作られない", async () => {
     let armed = false;
