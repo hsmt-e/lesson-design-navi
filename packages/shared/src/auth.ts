@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { PASSWORD_MAX_LENGTH, passwordSchema } from "./password.js";
+import {
+  PASSWORD_MAX_LENGTH,
+  normalizedPassword,
+  passwordSchema,
+} from "./password.js";
 import { termsConsentShape } from "./terms.js";
 
 export const EMAIL_MAX_LENGTH = 254;
@@ -21,7 +25,7 @@ export const registerSchema = z.object({
 // ログインでは、最小長を求めない(規則を変える前に作ったアカウントでも入れるように)。最大長だけ守る
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1).max(PASSWORD_MAX_LENGTH),
+  password: normalizedPassword(z.string().min(1).max(PASSWORD_MAX_LENGTH)),
 });
 
 export type RegisterInput = z.infer<typeof registerSchema>;

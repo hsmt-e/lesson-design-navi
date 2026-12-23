@@ -9,10 +9,12 @@ import {
   SCHOOL_LEVEL_VALUES,
 } from "./enums.generated.js";
 
+/** NUL 文字は PostgreSQL の文字列に保存できない(500 になる)ので、入力の検査で断る */
+const noNul = (s: string) => !s.includes("\u0000");
 const adjust = z.number().int().min(-1).max(1);
 /** null で空にできる欄(更新で空に戻せる) */
 const clearableText = (max: number) =>
-  z.string().max(max).nullable().optional();
+  z.string().max(max).refine(noNul).nullable().optional();
 
 export const createLessonSchema = z.object({
   unitName: clearableText(100),
@@ -23,10 +25,8 @@ export const createLessonSchema = z.object({
   // 0〜2個。空は「おまかせ」(未決。decisions.md)
   focusPerspectives: z.array(z.enum(PERSPECTIVE_VALUES)).max(2).optional(),
   durationMin: z.number().int().min(1).max(180).optional(),
-  practiceSettings: z
-    .record(z.string(), z.unknown())
-    .refine((v) => JSON.stringify(v).length <= 2000)
-    .optional(),
+  // 中身の形が決まるまで、空のオブジェクトだけを受ける(授業の本文などが入らないように)
+  practiceSettings: z.strictObject({}).optional(),
   lessonStyle: z.enum(LESSON_STYLE_VALUES).optional(),
   presentation: z.enum(PRESENTATION_VALUES).optional(),
   device: z.enum(DEVICE_VALUES).nullable().optional(),
@@ -53,14 +53,14 @@ export const profileUpdateSchema = z.object({
 /** 活動の入力(2-13 のAPIで使う)。1授業あたりの活動数の上限は 30。 */
 export const MAX_ACTIVITIES_PER_LESSON = 30;
 export const activityInputSchema = z.object({
-  content: z.string().min(1).max(500),
+  content: z.string().min(1).max(500).refine(noNul),
   plannedMin: z.number().int().min(1).max(120),
-  boardPoint: z.string().max(500).optional(),
+  boardPoint: z.string().max(500).refine(noNul).optional(),
 });
 
 /** 活動の更新の入力。どの項目も省略できる。boardPoint は、null で空にできる。知らない項目は、捨てられる。 */
 export const activityUpdateSchema = activityInputSchema.partial().extend({
-  boardPoint: z.string().max(500).nullable().optional(),
+  boardPoint: z.string().max(500).refine(noNul).nullable().optional(),
 });
 
 /** 活動の並べ替えの入力。上限は、授業あたりの活動数と同じ。 */

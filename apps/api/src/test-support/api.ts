@@ -1,8 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { SCHOOL_LEVELS } from "./schema-values.js";
 import type { FastifyInstance } from "fastify";
+import { TERMS_VERSION } from "@lesson/shared";
 
-const TERMS_VERSION = "2026-11-21";
 const PASSWORD = `pw-${randomUUID()}`;
 
 // 登録は、IPごとに1時間5回までの制限がある。リクエストごとに送り元のIPを変えて、制限に当たらないようにする。

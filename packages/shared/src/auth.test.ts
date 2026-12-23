@@ -51,4 +51,10 @@ describe("loginSchema", () => {
       loginSchema.safeParse({ email, password: "a".repeat(129) }).success,
     ).toBe(false);
   });
+
+  it("長さは NFKC のあとで数える", () => {
+    const email = "a@example.com";
+    const password = "か\u3099".repeat(65); // 正規化前は130文字、後は65文字
+    expect(loginSchema.safeParse({ email, password }).success).toBe(true);
+  });
 });
