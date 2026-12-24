@@ -67,3 +67,8 @@ export const activityUpdateSchema = activityInputSchema.partial().extend({
 export const activityOrderSchema = z.object({
   activityIds: z.array(z.string().min(1)).max(MAX_ACTIVITIES_PER_LESSON),
 });
+
+/** 画面から API に送る値の型 */
+export type CreateLessonInput = z.input<typeof createLessonSchema>;
+export type UpdateLessonInput = z.input<typeof updateLessonSchema>;
+export type ProfileUpdateInput = z.input<typeof profileUpdateSchema>;
