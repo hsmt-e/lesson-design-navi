@@ -1,3 +1,5 @@
+import { LoginPage } from "./features/auth/LoginPage";
+import { RegisterPage } from "./features/auth/RegisterPage";
 import { redirect, type RouteObject } from "react-router";
 import App from "./App.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
@@ -16,7 +18,8 @@ export const routes: RouteObject[] = [
     hydrateFallbackElement: <></>,
     children: [
       { index: true, loader: () => redirect("/lessons") },
-      page("login", "ログイン"),
+      { path: "login", element: <LoginPage /> },
+      { path: "register", element: <RegisterPage /> },
       page("lessons", "授業の一覧"),
       page("lessons/new", "授業を作る"),
       page("lessons/:id", "授業の編集"),

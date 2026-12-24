@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderToString } from "react-dom/server";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
@@ -6,11 +7,16 @@ import { routes } from "./routes.tsx";
 const open = (path: string) =>
   createMemoryRouter(routes, { initialEntries: [path] });
 const html = (path: string) =>
-  renderToString(<RouterProvider router={open(path)} />);
+  renderToString(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={open(path)} />
+    </QueryClientProvider>,
+  );
 
 describe("画面のルーティング", () => {
   it.each([
     ["/login", "ログイン"],
+    ["/register", "新規登録"],
     ["/lessons", "授業の一覧"],
     ["/lessons/new", "授業を作る"],
     ["/lessons/abc", "授業の編集"],
