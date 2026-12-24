@@ -356,3 +356,13 @@
 - ロックファイル: 増えるのは `react-router` 8.5.4 と、その依存2つ。すでにある `eslint`・`vite`・`vitest` などは、版は同じで、解決の表記に `jiti`・`yaml` が加わる。
 - 引き継ぎ(3-15): 公開先では、どのパスを直接開いても `index.html` を返す設定(SPA のフォールバック)が必要。開発サーバーでは気づけないので、公開先で `/login` を直接開いて確かめる。
 - 別チャットで手順書のレビューを受けた(Critical 0 / Important 1 / Suggestion 2)。Suggestion 2件は反映した。Important(`wrangler.jsonc` の `not_found_handling`)は、main にそのファイルが無いので今回は変えず、3-15 に引き継ぐ。反映後の再レビューは未実施。
+
+## D-19 API クライアント(タスク3-2)
+
+- 画面のコンポーネントから `fetch` を直接呼ばない。`apps/web/src/lib/api.ts` の `api()` を使う(eslint の `no-restricted-globals`・`no-restricted-properties` で止める)。
+- 画面は `/api/...` を呼び、Vite の proxy が `/api` を外して API に送る。画面のパス(`/lessons`)と、API のパスを区別するため。
+- 失敗は `ApiError`(`status` と `code`)。通信できないときは `network_error`、応答の形が違うときは `unknown_error`。取り消し(`signal`)は、そのまま投げる。
+- 応答の型は、実行時には確かめない。
+- API にエラーコードを足したら、`api.ts` の一覧にも足す。
+- 引き継ぎ(3-15): 公開先でも、`/api/*` は `/api` を外して API に送り、それ以外は `index.html` を返す。
+- 別チャットで手順書のレビューを受けた(Important 1 / Suggestion 2)。3件とも反映した。反映後の再レビューは未実施。
