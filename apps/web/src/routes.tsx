@@ -1,3 +1,4 @@
+import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
 import { redirect, type RouteObject } from "react-router";
@@ -20,12 +21,18 @@ export const routes: RouteObject[] = [
       { index: true, loader: () => redirect("/lessons") },
       { path: "login", element: <LoginPage /> },
       { path: "register", element: <RegisterPage /> },
-      page("lessons", "授業の一覧"),
-      page("lessons/new", "授業を作る"),
-      page("lessons/:id", "授業の編集"),
-      page("lessons/:id/print", "プリントの印刷"),
-      page("lessons/:id/board", "板書計画"),
-      page("settings", "設定"),
+      {
+        element: <ProtectedRoute />,
+        children: [
+          page("lessons", "授業の一覧"),
+          page("lessons/new", "授業を作る"),
+          page("lessons/:id", "授業の編集"),
+          page("lessons/:id/print", "プリントの印刷"),
+          page("lessons/:id/board", "板書計画"),
+          page("settings", "設定"),
+        ],
+      },
+
       page("terms", "利用条件"),
       page("about", "このアプリについて"),
       { path: "*", element: <NotFoundPage /> },
