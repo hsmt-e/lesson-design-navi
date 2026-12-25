@@ -84,14 +84,19 @@ export function LessonForm({
   defaultValues,
   onSave,
   isSaving,
+  saved,
+  warnTextLoss,
   errorText,
 }: {
   defaultValues: FormValues;
   onSave: (
     body: ReturnType<typeof createLessonSchema.parse>,
     done: () => void,
+    markSaved: () => void,
   ) => void;
   isSaving: boolean;
+  saved?: boolean;
+  warnTextLoss?: boolean;
   errorText?: string;
 }) {
   const {
@@ -100,14 +105,18 @@ export function LessonForm({
     control,
     watch,
     setError,
+    reset,
     formState: { errors, isDirty },
   } = useForm<FormValues>({ defaultValues });
-  const allowLeave = useLeaveGuard(isDirty);
   const [sourceText, device, lessonStyle] = watch([
     "sourceText",
     "device",
     "lessonStyle",
   ]);
+  const studentContext = watch("studentContext");
+  const allowLeave = useLeaveGuard(
+    isDirty || sourceText !== "" || studentContext !== "",
+  );
 
   const onSubmit = handleSubmit((values) => {
     const body = toRequestBody(values);
@@ -120,7 +129,15 @@ export function LessonForm({
       }
       return;
     }
-    onSave(result.data, allowLeave);
+    const hasText = values.sourceText !== "" || values.studentContext !== "";
+    if (
+      warnTextLoss &&
+      hasText &&
+      !window.confirm("保存すると、本文と生徒の実情は消えます。保存しますか?")
+    ) {
+      return;
+    }
+    onSave(result.data, allowLeave, () => reset(values, { keepValues: true }));
   });
 
   return (
@@ -225,6 +242,28 @@ export function LessonForm({
         options={PRESENTATIONS}
       />
 
+      <fieldset>
+        <legend>活動の進め方(任意)</legend>
+        <TextField
+          label="ペア学習の進め方(その他)"
+          maxLength={200}
+          {...register("pairOther")}
+        />
+        <Notice tone="warning">{NOTICE}</Notice>
+        <TextField
+          label="練り上げの進め方(その他)"
+          maxLength={200}
+          {...register("neriageOther")}
+        />
+        <Notice tone="warning">{NOTICE}</Notice>
+        <TextField
+          label="1回の上限(その他)"
+          maxLength={200}
+          {...register("limitOther")}
+        />
+        <Notice tone="warning">{NOTICE}</Notice>
+      </fieldset>
+
       <TextArea
         label="発展課題(任意)"
         error={errors.advancedTask?.message}
@@ -239,6 +278,7 @@ export function LessonForm({
       <Notice tone="warning">{NOTICE}</Notice>
 
       <ErrorMessage>{errorText}</ErrorMessage>
+      {saved && !isDirty && <p role="status">保存しました</p>}
       <Notice tone="warning">{NOTICE}</Notice>
       <Button type="submit" disabled={isSaving}>
         保存する

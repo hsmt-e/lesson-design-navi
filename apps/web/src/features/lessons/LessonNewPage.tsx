@@ -36,6 +36,7 @@ export function LessonNewPage() {
         <Spinner />
       ) : (
         <LessonForm
+          warnTextLoss
           defaultValues={{
             ...DEFAULT_VALUES,
             lessonStyle: profile?.lessonStyle ?? DEFAULT_VALUES.lessonStyle,

@@ -17,7 +17,11 @@ export type Lesson = {
   adjustDeep: number;
   focusPerspectives: PerspectiveValue[];
   durationMin: number;
-  practiceSettings: Record<string, never>;
+  practiceSettings: {
+    pairOther?: string;
+    neriageOther?: string;
+    limitOther?: string;
+  };
   status: LessonStatusValue;
   lessonStyle: LessonStyleValue;
   presentation: PresentationValue;
