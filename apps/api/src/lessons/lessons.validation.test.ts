@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import {
-  DEVICE_VALUES,
   LESSON_STYLE_VALUES,
   PERSPECTIVE_VALUES,
   PRESENTATION_VALUES,
@@ -175,7 +174,7 @@ describe("授業の作成と入力の検査 (2-8)", () => {
       await post(app, {
         ...BODY,
         unitName: "単元",
-        device: DEVICE_VALUES[0],
+        device: "OTHER",
         deviceNote: "メモ",
         advancedTask: "発展",
         minimumLine: "最低ライン",

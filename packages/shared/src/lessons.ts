@@ -16,7 +16,7 @@ const adjust = z.number().int().min(-1).max(1);
 const clearableText = (max: number) =>
   z.string().max(max).refine(noNul).nullable().optional();
 
-export const createLessonSchema = z.object({
+const createLessonSchemaBase = z.object({
   unitName: clearableText(100),
   schoolLevel: z.enum(SCHOOL_LEVEL_VALUES),
   adjustSubjective: adjust.optional(),
@@ -36,7 +36,7 @@ export const createLessonSchema = z.object({
 });
 
 /** 知らない項目(userId・status・expiresAt など)は、捨てられる。 */
-export const updateLessonSchema = createLessonSchema.partial();
+const updateLessonSchemaBase = createLessonSchemaBase.partial();
 
 const height = z.number().int().min(1).max(300);
 export const profileUpdateSchema = z.object({
@@ -69,6 +69,38 @@ export const activityOrderSchema = z.object({
 });
 
 /** 画面から API に送る値の型 */
-export type CreateLessonInput = z.input<typeof createLessonSchema>;
-export type UpdateLessonInput = z.input<typeof updateLessonSchema>;
+export type CreateLessonInput = z.input<typeof createLessonSchemaBase>;
+export type UpdateLessonInput = z.input<typeof updateLessonSchemaBase>;
 export type ProfileUpdateInput = z.input<typeof profileUpdateSchema>;
+
+// 端末が「その他」以外なのに、「その他」の入力があるものは拒む
+type DeviceValue = { device?: string | null; deviceNote?: string | null };
+type IssueContext = {
+  addIssue: (issue: {
+    code: "custom";
+    path: string[];
+    message: string;
+  }) => void;
+};
+function rejectDeviceNote(ctx: IssueContext) {
+  ctx.addIssue({
+    code: "custom",
+    path: ["deviceNote"],
+    message: "端末が「その他」のときだけ入力できます",
+  });
+}
+// 作成: 端末を省いた場合も「その他」ではない
+function checkDeviceNote(value: DeviceValue, ctx: IssueContext) {
+  if (value.device !== "OTHER" && value.deviceNote) rejectDeviceNote(ctx);
+}
+// 更新: 端末を省いた場合は、今の端末が分からないので調べない
+function checkDeviceNoteOnUpdate(value: DeviceValue, ctx: IssueContext) {
+  if (value.device !== undefined) checkDeviceNote(value, ctx);
+}
+
+export const createLessonSchema =
+  createLessonSchemaBase.superRefine(checkDeviceNote);
+
+export const updateLessonSchema = updateLessonSchemaBase.superRefine(
+  checkDeviceNoteOnUpdate,
+);

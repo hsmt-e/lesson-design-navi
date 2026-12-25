@@ -1,3 +1,4 @@
+import { LessonNewPage } from "./features/lessons/LessonNewPage";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { LoginPage } from "./features/auth/LoginPage";
 import { RegisterPage } from "./features/auth/RegisterPage";
@@ -25,7 +26,7 @@ export const routes: RouteObject[] = [
         element: <ProtectedRoute />,
         children: [
           page("lessons", "授業の一覧"),
-          page("lessons/new", "授業を作る"),
+          { path: "lessons/new", element: <LessonNewPage /> },
           page("lessons/:id", "授業の編集"),
           page("lessons/:id/print", "プリントの印刷"),
           page("lessons/:id/board", "板書計画"),
