@@ -42,11 +42,23 @@ describe("入力の上限の境界(遡及レビュー2-19)", () => {
   ] as const)("%s は %i 文字まで(1文字超えると400)", async (key, max) => {
     const { app, lessons } = await setup();
     expect(
-      (await post(app, { ...BODY, [key]: "あ".repeat(max) })).statusCode,
+      (
+        await post(app, {
+          ...BODY,
+          ...((key as string) === "deviceNote" ? { device: "OTHER" } : {}),
+          [key]: "あ".repeat(max),
+        })
+      ).statusCode,
     ).toBe(201);
     const before = lessons.rows.size;
     expect(
-      (await post(app, { ...BODY, [key]: "あ".repeat(max + 1) })).statusCode,
+      (
+        await post(app, {
+          ...BODY,
+          ...((key as string) === "deviceNote" ? { device: "OTHER" } : {}),
+          [key]: "あ".repeat(max + 1),
+        })
+      ).statusCode,
     ).toBe(400);
     expect(lessons.rows.size).toBe(before);
   });
