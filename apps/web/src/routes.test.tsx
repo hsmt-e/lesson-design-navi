@@ -4,6 +4,10 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { routes } from "./routes.tsx";
 
+vi.mock("./hooks/useMe", () => ({
+  useMe: () => ({ data: {}, isPending: false }),
+}));
+
 const open = (path: string) =>
   createMemoryRouter(routes, { initialEntries: [path] });
 const html = (path: string) =>
