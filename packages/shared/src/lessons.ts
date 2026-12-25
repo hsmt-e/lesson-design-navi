@@ -9,6 +9,24 @@ import {
   SCHOOL_LEVEL_VALUES,
 } from "./enums.generated.js";
 
+const practiceSettingsSchema = z.strictObject({
+  pairOther: z
+    .string()
+    .max(200)
+    .refine((v) => !v.includes("\u0000"))
+    .optional(),
+  neriageOther: z
+    .string()
+    .max(200)
+    .refine((v) => !v.includes("\u0000"))
+    .optional(),
+  limitOther: z
+    .string()
+    .max(200)
+    .refine((v) => !v.includes("\u0000"))
+    .optional(),
+});
+
 /** NUL 文字は PostgreSQL の文字列に保存できない(500 になる)ので、入力の検査で断る */
 const noNul = (s: string) => !s.includes("\u0000");
 const adjust = z.number().int().min(-1).max(1);
@@ -26,7 +44,7 @@ const createLessonSchemaBase = z.object({
   focusPerspectives: z.array(z.enum(PERSPECTIVE_VALUES)).max(2).optional(),
   durationMin: z.number().int().min(1).max(180).optional(),
   // 中身の形が決まるまで、空のオブジェクトだけを受ける(授業の本文などが入らないように)
-  practiceSettings: z.strictObject({}).optional(),
+  practiceSettings: practiceSettingsSchema.optional(),
   lessonStyle: z.enum(LESSON_STYLE_VALUES).optional(),
   presentation: z.enum(PRESENTATION_VALUES).optional(),
   device: z.enum(DEVICE_VALUES).nullable().optional(),

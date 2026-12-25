@@ -17,6 +17,9 @@ export type FormValues = {
   presentation: string;
   advancedTask: string;
   minimumLine: string;
+  pairOther: string;
+  neriageOther: string;
+  limitOther: string;
 };
 
 export const DEFAULT_VALUES: FormValues = {
@@ -35,6 +38,9 @@ export const DEFAULT_VALUES: FormValues = {
   presentation: "BOARD_ONLY",
   advancedTask: "",
   minimumLine: "",
+  pairOther: "",
+  neriageOther: "",
+  limitOther: "",
 };
 
 const orNull = (text: string) => (text.trim() === "" ? null : text);
@@ -53,6 +59,11 @@ export function toRequestBody(values: FormValues) {
     deviceNote: values.device === "OTHER" ? orNull(values.deviceNote) : null,
     lessonStyle: values.lessonStyle,
     presentation: values.presentation,
+    practiceSettings: Object.fromEntries(
+      (["pairOther", "neriageOther", "limitOther"] as const)
+        .filter((key) => values[key].trim() !== "")
+        .map((key) => [key, values[key]]),
+    ),
     advancedTask: orNull(values.advancedTask),
     minimumLine: orNull(values.minimumLine),
   };
