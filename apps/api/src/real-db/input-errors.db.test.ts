@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 describe("本物のDB: 入力とエラーの形(遡及レビュー2-21)", () => {
-  it.each(["unitName", "deviceNote", "advancedTask", "minimumLine"])(
+  it.each(["unitName", "theme", "deviceNote", "advancedTask", "minimumLine"])(
     "%s の NUL 文字は 400",
     async (key) => {
       const user = await client.signUp("nul");

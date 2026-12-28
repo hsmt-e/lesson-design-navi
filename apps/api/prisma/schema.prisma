@@ -135,6 +135,7 @@ model Lesson {
   id                String        @id @default(cuid())
   userId            String
   unitName          String?
+  theme             String?
   inferredUnit      String?
   inferredAim       String?
   schoolLevel       SchoolLevel

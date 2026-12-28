@@ -162,6 +162,13 @@ export function LessonForm({
       <Notice tone="warning">{NOTICE}</Notice>
 
       <TextField
+        label="授業のテーマ(任意・30文字まで)"
+        maxLength={30}
+        error={errors.theme?.message}
+        {...register("theme")}
+      />
+      <Notice tone="warning">{NOTICE}</Notice>
+      <TextField
         label="単元(任意)"
         error={errors.unitName?.message}
         {...register("unitName")}

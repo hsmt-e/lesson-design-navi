@@ -32,6 +32,7 @@ erDiagram
   Lesson {
     string id PK
     string userId FK
+    string theme "授業のテーマ(任意・30文字まで)"
     enum schoolLevel
     enum status "DRAFT / CONFIRMED / GENERATING"
     enum device "未選択は null"
