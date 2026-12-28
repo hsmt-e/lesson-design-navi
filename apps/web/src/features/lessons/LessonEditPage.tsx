@@ -1,7 +1,7 @@
 import { createLessonSchema } from "@lesson/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import { ErrorMessage } from "../../components/ui/ErrorMessage";
 import { Spinner } from "../../components/ui/Spinner";
 import { useLesson } from "../../hooks/useLesson";
@@ -74,6 +74,9 @@ export function LessonEditPage() {
   return (
     <main>
       <h2>授業の編集</h2>
+      <p>
+        <Link to="/lessons">授業の一覧へ</Link>
+      </p>
       <EditLesson key={id} id={id} />
     </main>
   );

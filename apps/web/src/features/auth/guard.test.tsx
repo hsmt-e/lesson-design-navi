@@ -57,7 +57,7 @@ describe("認証ガード", () => {
   });
 
   it("ログイン中は画面を出す", () => {
-    const out = show("/lessons", { data: {}, isPending: false });
+    const out = show("/settings", { data: {}, isPending: false });
     expect(out).not.toContain("移動:");
     expect(out).not.toContain('role="status"');
     expect(out).toContain("<h2");
