@@ -4,7 +4,7 @@ import { useLessons } from "../../hooks/useLessons";
 import { LessonList } from "./LessonList";
 
 export function LessonListPage() {
-  const { data, isPending } = useLessons();
+  const { data, isPending, refetch } = useLessons();
   const [now] = useState(() => Date.now());
   return (
     <main>
@@ -12,7 +12,12 @@ export function LessonListPage() {
       <p>
         <Link to="/lessons/new">授業を作る</Link>
       </p>
-      <LessonList lessons={data} isPending={isPending} now={now} />
+      <LessonList
+        lessons={data}
+        isPending={isPending}
+        now={now}
+        onRetry={() => void refetch()}
+      />
     </main>
   );
 }

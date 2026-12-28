@@ -10,6 +10,15 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
-    defaultOptions: { queries: { retry: shouldRetry, staleTime: 30_000 } },
+    defaultOptions: {
+      // 既定では、オフラインの間は通信を保留し、読み込み中のままになる。
+      // すぐに実行して、失敗はエラーとして表示する
+      queries: {
+        retry: shouldRetry,
+        staleTime: 30_000,
+        networkMode: "always",
+      },
+      mutations: { networkMode: "always" },
+    },
   });
 }

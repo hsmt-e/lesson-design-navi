@@ -1,4 +1,5 @@
-import { ErrorMessage } from "../../components/ui/ErrorMessage";
+import { Link } from "react-router";
+import { LoadError } from "../../components/ui/LoadError";
 import { Spinner } from "../../components/ui/Spinner";
 import type { Lesson } from "../../lib/types";
 import { LessonListItem } from "./LessonListItem";
@@ -8,20 +9,26 @@ export function LessonList({
   lessons,
   isPending,
   now,
+  onRetry,
 }: {
   lessons: Lesson[] | undefined;
   isPending: boolean;
   now: number;
+  onRetry: () => void;
 }) {
   if (isPending) return <Spinner />;
   if (!lessons) {
     return (
-      <ErrorMessage>
-        授業の一覧を読み込めませんでした。ページを再読み込みしてください
-      </ErrorMessage>
+      <LoadError onRetry={onRetry}>授業の一覧を読み込めませんでした</LoadError>
     );
   }
-  if (lessons.length === 0) return <p>まだ授業がありません。</p>;
+  if (lessons.length === 0) {
+    return (
+      <p>
+        まだ授業がありません。<Link to="/lessons/new">最初の授業を作る</Link>
+      </p>
+    );
+  }
   return (
     <ul>
       {lessons.map((lesson) => (

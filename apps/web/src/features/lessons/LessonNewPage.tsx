@@ -1,5 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
+import { LoadError } from "../../components/ui/LoadError";
 import { Spinner } from "../../components/ui/Spinner";
 import { useCreateLesson } from "../../hooks/useLessons";
 import { useProfile } from "../../hooks/useProfile";
@@ -31,9 +32,15 @@ export function LessonNewPage() {
   return (
     <main>
       <h2>授業を作る</h2>
-      {/* isPending だと、取り直しのたびにフォームが消えることがある */}
-      {!profileQuery.isFetched ? (
-        <Spinner />
+      {/* 取得済みの値があれば、取り直しに失敗してもフォームを残す */}
+      {!profile ? (
+        profileQuery.isError ? (
+          <LoadError onRetry={() => void profileQuery.refetch()}>
+            設定を読み込めませんでした
+          </LoadError>
+        ) : (
+          <Spinner />
+        )
       ) : (
         <LessonForm
           warnTextLoss
