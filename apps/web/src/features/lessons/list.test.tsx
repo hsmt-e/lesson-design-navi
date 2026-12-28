@@ -21,7 +21,12 @@ function render(
   now = expiry - 10 * DAY,
 ) {
   const element = (
-    <LessonList lessons={lessons} isPending={isPending} now={now} />
+    <LessonList
+      lessons={lessons}
+      isPending={isPending}
+      now={now}
+      onRetry={() => {}}
+    />
   );
   const router = createMemoryRouter([{ path: "/", element }]);
   return renderToStaticMarkup(<RouterProvider router={router} />);
@@ -68,6 +73,8 @@ describe("授業の一覧", () => {
   it("読み込み中、失敗、0件を出し分ける", () => {
     expect(render(undefined, true)).toContain("読み込み中");
     expect(render(undefined)).toContain("読み込めませんでした");
+    expect(render(undefined)).toContain("もう一度試す");
     expect(render([])).toContain("まだ授業がありません");
+    expect(render([])).toContain('href="/lessons/new"');
   });
 });

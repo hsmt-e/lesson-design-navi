@@ -87,7 +87,7 @@ describe("表示部品", () => {
       import: "default",
       eager: true,
     });
-    expect(Object.keys(sources)).toHaveLength(10);
+    expect(Object.keys(sources)).toHaveLength(11);
     for (const [file, code] of Object.entries(sources)) {
       expect(code, file).not.toMatch(
         /(from|import)\s*["'][^"']*(lib\/|hooks\/|features\/|@lesson\/|react-query|react-router)/,

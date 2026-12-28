@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Navigate, Outlet } from "react-router";
+import { LoadError } from "../../components/ui/LoadError";
 import { Spinner } from "../../components/ui/Spinner";
 import { useMe } from "../../hooks/useMe";
 
@@ -27,10 +28,9 @@ export function ProtectedRoute() {
   }
   return (
     <main>
-      <p role="alert">ログインの状態を確認できませんでした。</p>
-      <button type="button" onClick={() => void me.refetch()}>
-        もう一度試す
-      </button>
+      <LoadError onRetry={() => void me.refetch()}>
+        ログインの状態を確認できませんでした
+      </LoadError>
     </main>
   );
 }

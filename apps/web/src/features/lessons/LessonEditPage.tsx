@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ErrorMessage } from "../../components/ui/ErrorMessage";
+import { LoadError } from "../../components/ui/LoadError";
 import { Spinner } from "../../components/ui/Spinner";
 import { useLesson } from "../../hooks/useLesson";
 import { useUpdateLesson } from "../../hooks/useLesson";
@@ -35,14 +36,18 @@ function EditLesson({ id }: { id: string }) {
 
   if (!initial) {
     if (!query.isFetchedAfterMount || !query.isError) return <Spinner />;
-    const notFound =
-      query.error instanceof ApiError && query.error.code === "not_found";
+    // 見つからないときは、やり直しても同じなので、再試行は出さない
+    if (query.error instanceof ApiError && query.error.code === "not_found") {
+      return (
+        <ErrorMessage>
+          授業が見つかりません(期限が切れた可能性があります)
+        </ErrorMessage>
+      );
+    }
     return (
-      <ErrorMessage>
-        {notFound
-          ? "授業が見つかりません(期限が切れた可能性があります)"
-          : "授業を読み込めませんでした。ページを再読み込みしてください"}
-      </ErrorMessage>
+      <LoadError onRetry={() => void refetch()} busy={query.isFetching}>
+        授業を読み込めませんでした
+      </LoadError>
     );
   }
   return (
