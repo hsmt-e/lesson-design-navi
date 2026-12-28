@@ -29,8 +29,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("授業の入力フォーム", () => {
   it("注意文を、自由記述の各欄と送信ボタンの近くに出す", () => {
-    expect(render("").split(NOTICE)).toHaveLength(8 + 1);
-    expect(render("OTHER").split(NOTICE)).toHaveLength(9 + 1);
+    expect(render("").split(NOTICE)).toHaveLength(9 + 1);
+    expect(render("OTHER").split(NOTICE)).toHaveLength(10 + 1);
   });
 
   it("本文と生徒の実情は、送らない", async () => {

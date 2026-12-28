@@ -20,6 +20,7 @@ function lesson(over: Partial<LessonRecord> = {}): LessonRecord {
     id: "l-a1",
     userId: "user-a",
     unitName: "二次関数の授業",
+    theme: null,
     schoolLevel: "MID",
     adjustSubjective: 0,
     adjustDialogic: 0,

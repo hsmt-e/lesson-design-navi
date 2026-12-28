@@ -10,6 +10,7 @@ export function toFormValues(lesson: Record<string, unknown>): FormValues {
   return {
     ...DEFAULT_VALUES,
     unitName: text(lesson.unitName),
+    theme: text(lesson.theme),
     schoolLevel: text(lesson.schoolLevel, DEFAULT_VALUES.schoolLevel),
     durationMin: Number(lesson.durationMin ?? DEFAULT_VALUES.durationMin),
     adjustSubjective: level(lesson.adjustSubjective),

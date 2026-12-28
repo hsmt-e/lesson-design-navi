@@ -31,6 +31,7 @@ function toLessonResponse(l: LessonRecord) {
   return {
     id: l.id,
     unitName: l.unitName,
+    theme: l.theme,
     schoolLevel: l.schoolLevel,
     adjustSubjective: l.adjustSubjective,
     adjustDialogic: l.adjustDialogic,
@@ -85,6 +86,7 @@ export function registerLessonRoutes(
     const created = await lessonStore.create({
       userId,
       unitName: input.unitName ?? null,
+      theme: input.theme ?? null,
       schoolLevel: input.schoolLevel,
       adjustSubjective: input.adjustSubjective ?? 0,
       adjustDialogic: input.adjustDialogic ?? 0,

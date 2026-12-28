@@ -16,6 +16,7 @@ export type LessonRecord = {
   id: string;
   userId: string;
   unitName: string | null;
+  theme: string | null;
   schoolLevel: SchoolLevelValue;
   adjustSubjective: number;
   adjustDialogic: number;

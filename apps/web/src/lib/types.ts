@@ -11,6 +11,7 @@ import type {
 export type Lesson = {
   id: string;
   unitName: string | null;
+  theme: string | null;
   schoolLevel: SchoolLevelValue;
   adjustSubjective: number;
   adjustDialogic: number;

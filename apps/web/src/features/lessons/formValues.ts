@@ -5,6 +5,7 @@ export type FormValues = {
   sourceText: string;
   studentContext: string;
   unitName: string;
+  theme: string;
   schoolLevel: string;
   durationMin: number;
   adjustSubjective: string;
@@ -26,6 +27,7 @@ export const DEFAULT_VALUES: FormValues = {
   sourceText: "",
   studentContext: "",
   unitName: "",
+  theme: "",
   schoolLevel: "MID",
   durationMin: 50,
   adjustSubjective: "0",
@@ -49,6 +51,7 @@ const orNull = (text: string) => (text.trim() === "" ? null : text);
 export function toRequestBody(values: FormValues) {
   return {
     unitName: orNull(values.unitName),
+    theme: orNull(values.theme),
     schoolLevel: values.schoolLevel,
     durationMin: values.durationMin,
     adjustSubjective: Number(values.adjustSubjective),

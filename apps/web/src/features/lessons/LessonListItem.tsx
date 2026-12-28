@@ -20,8 +20,9 @@ export function LessonListItem({
   return (
     <li>
       <Link to={`/lessons/${lesson.id}`}>
-        {lesson.unitName || "単元未設定"}
+        {lesson.theme || lesson.unitName || "単元未設定"}
       </Link>
+      {lesson.theme && lesson.unitName && <p>{lesson.unitName}</p>}
       <p>
         保存期限 {monthDay.format(new Date(lesson.expiresAt))}{" "}
         {warning && <Badge tone="warning">{warning}</Badge>}

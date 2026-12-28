@@ -36,6 +36,7 @@ const clearableText = (max: number) =>
 
 const createLessonSchemaBase = z.object({
   unitName: clearableText(100),
+  theme: clearableText(30),
   schoolLevel: z.enum(SCHOOL_LEVEL_VALUES),
   adjustSubjective: adjust.optional(),
   adjustDialogic: adjust.optional(),

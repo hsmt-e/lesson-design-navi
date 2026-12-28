@@ -49,6 +49,18 @@ describe("授業の一覧", () => {
     else expect(out).not.toContain("削除");
   });
 
+  it("テーマがあれば見出しにして、単元はその下に出す", () => {
+    const out = render([{ ...lesson, theme: "最大値と最小値" }]);
+    expect(out).toContain(">最大値と最小値</a>");
+    expect(out).toContain("<p>二次関数</p>");
+  });
+
+  it("テーマが空なら、単元を見出しにする", () => {
+    const out = render([{ ...lesson, theme: null }]);
+    expect(out).toContain(">二次関数</a>");
+    expect(out).not.toContain("<p>二次関数</p>");
+  });
+
   it("単元が空なら「単元未設定」", () => {
     expect(render([{ ...lesson, unitName: null }])).toContain("単元未設定");
   });

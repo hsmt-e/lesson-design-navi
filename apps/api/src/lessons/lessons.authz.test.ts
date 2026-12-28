@@ -25,6 +25,7 @@ function lesson(over: Partial<LessonRecord> = {}): LessonRecord {
     id: "l-a1",
     userId: "user-a",
     unitName: ORIGINAL_UNIT,
+    theme: null,
     schoolLevel: "MID",
     adjustSubjective: 0,
     adjustDialogic: 0,

@@ -36,6 +36,7 @@ const post = (app: FastifyInstance, payload: Record<string, unknown>) =>
 describe("入力の上限の境界(遡及レビュー2-19)", () => {
   it.each([
     ["unitName", 100],
+    ["theme", 30],
     ["deviceNote", 100],
     ["advancedTask", 500],
     ["minimumLine", 500],
